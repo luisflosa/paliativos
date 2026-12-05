@@ -111,7 +111,7 @@ details.imp summary{cursor:pointer;font-size:.84rem;color:var(--pri);font-weight
     <h2>Función renal</h2>
     <div class="g2">
       <div><label class="f">Edad (años)</label><input id="edad" type="text" inputmode="decimal" placeholder="Ej: 72"></div>
-      <div><label class="f">Sexo</label><select id="sexo"><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+      <div><label class="f">Sexo</label><select id="sexo"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
       <div><label class="f">Peso actual (kg)</label><input id="peso" type="text" inputmode="decimal" placeholder="Ej: 58"></div>
       <div><label class="f">Creatinina (mg/dL)</label><input id="scr" type="text" inputmode="decimal" placeholder="Ej: 1.4"></div>
       <div><label class="f">Cistatina C (mg/L, opcional)</label><input id="cys" type="text" inputmode="decimal" placeholder="Ej: 1.3"></div>
@@ -119,7 +119,7 @@ details.imp summary{cursor:pointer;font-size:.84rem;color:var(--pri);font-weight
       <div><label class="f">Diálisis</label><select id="dialisis"><option value="">Ninguna</option><option value="HD">Hemodiálisis</option><option value="DP">Diálisis peritoneal</option></select></div>
     </div>
     <div class="kpis" id="kpi"></div>
-    <div class="stage" id="estadio">Ingrese edad y creatinina.</div>
+    <div class="stage" id="estadio">Ingrese edad, sexo y creatinina.</div>
     <div class="hint">Con cistatina C se usa CKD-EPI creatinina-cistatina 2021<sup>3</sup> (o solo cistatina 2012<sup>7</sup> si no hay creatinina) para todos los fármacos: más fiable en caquexia y sarcopenia. Sin cistatina: TFG por CKD-EPI 2021<sup>3</sup> y aclaramiento de creatinina (CrCl) por Cockcroft-Gault<sup>4</sup> con peso actual. Cada fármaco usa la medida de su fuente; sin peso, se usa la TFG. En pacientes caquécticos o con sarcopenia la creatinina sobreestima la función renal.</div>
   </div>
   <div class="card">
@@ -1080,6 +1080,7 @@ const TAG2 = {
   inhib3A4fuerte: ["Claritromicina","Fluconazol"],
   hipotensor: ["Enalapril","Irbesartán","Losartán","Metildopa","Hidralazina","Atenolol","Propranolol","Metoprolol","Amlodipino","Clonidina","Isosorbida dinitrato","Nitroglicerina","Furosemida","Hidroclorotiazida","Espironolactona"],
   nefrotox: ["Gentamicina"],
+  estatina: ["Simvastatina"],
   AINEcl: ["Ibuprofeno","Diclofenaco","Indometacina","Sulindaco","Naproxeno","Ketorolaco","Meloxicam","Celecoxib"]
 };
 
@@ -1233,9 +1234,21 @@ const REN_UPD = {
  "Hidróxido de magnesio":[30,"Usar la dosis mínima (2.4 g/día, 50 %) y vigilar magnesio sérico; contraindicado en insuficiencia renal grave.",50],
  "Glibenclamida":[30,null,50]
 };
+/* Revisión contra fichas técnicas oficiales (FDA, dic 2026): reemplaza franjas renales completas */
+const REN_SET = {
+ "Ciprofloxacino":[[50,"ok","Sin ajuste."],[30,"ajuste","250–500 mg c/12 h (≈ 67 % del máximo).",67],[0,"ajuste","CrCl 5–29: 250–500 mg c/18 h (≈ 50 %). Hemodiálisis o diálisis peritoneal: 250–500 mg c/24 h, tras la diálisis.",50]],
+ "Gemfibrozilo":[[50,"ok","Sin ajuste: 600 mg c/12 h."],[30,"ajuste","Puede empeorar la función renal: con creatinina > 2 mg/dL considerar otra opción o dosis menor (600 mg/día, 50 %).",50],[0,"evitar","Contraindicado en disfunción renal grave."]],
+ "Bencilpenicilina benzatínica":[[0,"ok","Sin ajuste establecido en la ficha (dosis única o mensual); la excreción se retrasa: precaución y vigilar función renal."]],
+ "Loratadina":[[30,"ok","Sin ajuste: 10 mg/día."],[0,"ajuste","TFG < 30: 10 mg en días alternos (50 %).",50]],
+ "Acetazolamida":[[30,"ajuste","Precaución: acidosis metabólica, sobre todo en ancianos; usar la menor dosis eficaz."],[0,"evitar","Contraindicada en enfermedad renal marcada."]],
+ "Meloxicam":[[30,"ok","Leve a moderada: sin ajuste en la ficha; preferir 7.5 mg/día por riesgo renal."],[0,"evitar","No recomendado en insuficiencia renal grave. En hemodiálisis, máximo 7.5 mg/día."]],
+ "Lamotrigina":[[30,"ok","Sin ajuste."],[0,"ajuste","Insuficiencia renal significativa: dosis de mantenimiento menores pueden bastar (≈ 75 %); poca experiencia, usar con precaución.",75]]
+};
+HEP_UPD["Lamotrigina"] = {t:"Leve: sin ajuste. Moderada y grave sin ascitis: reducir ≈ 25 % las dosis inicial, de escalada y de mantenimiento. Grave con ascitis: reducir 50 %.",p:75,c:50};
 DRUGS.forEach(d => {
   const u = HEP_UPD[d.n];
   if(u && d.h){ if(u.t) d.h[1] = u.t; if(u.p!=null) d.h[2] = u.p; if(u.c!=null) d.hc = u.c; }
+  if(REN_SET[d.n]) d.r = REN_SET[d.n];
   const r = REN_UPD[d.n];
   if(r && d.r){ const x = d.r.find(z => z[0]===r[0]); if(x){ if(r[1]) x[2] = r[1]; x[3] = r[2]; } }
 });
@@ -1297,11 +1310,11 @@ function eGFR(edad, sexo, scr){
 function valores(){
   const edad=+$("edad").value, sexo=$("sexo").value, peso=+$("peso").value, scr=+$("scr").value, tm=+$("tfgman").value;
   const cys=+$("cys").value;
-  const ok = edad>0 && scr>0;
+  const ok = edad>0 && scr>0 && !!sexo;
   const tfg = ok ? eGFR(edad,sexo,scr) : null;
   const crcl = ok && peso>0 ? (140-edad)*peso/(72*scr)*(sexo==="F"?0.85:1) : null;
   let tfgC = null;
-  if(edad>0 && cys>0){
+  if(edad>0 && cys>0 && sexo){
     const cz = Math.pow(Math.min(cys/0.8,1),-0.499)*Math.pow(Math.max(cys/0.8,1),-1.328);
     if(scr>0){
       const k = sexo==="F"?0.7:0.9, a = sexo==="F"?-0.219:-0.144;
@@ -1314,7 +1327,7 @@ function valores(){
 }
 function estadioERC(v){
   if(v.dial) return "Diálisis: se aplican las recomendaciones de ERC G5 y las de diálisis.";
-  const t = v.tfgU; if(t==null) return "Ingrese edad y creatinina.";
+  const t = v.tfgU; if(t==null) return "Ingrese edad, sexo y creatinina.";
   const g = t>=90?"G1":t>=60?"G2":t>=45?"G3a":t>=30?"G3b":t>=15?"G4":"G5";
   return `ERC ${g} (TFG ${fmt(t)}).` + (g==="G5" ? " Se aplican además las recomendaciones para ERC G5<sup>1</sup>." : g==="G4" ? " Las recomendaciones para G5<sup>1</sup> se muestran como referencia." : "");
 }
@@ -1336,7 +1349,7 @@ function evalRenal(d, v){
   if(!d.r) return {e:"sin", t:"Sin regla cargada: consulte la ficha técnica."};
   const val = d.m==="tfg" ? v.tfgU : v.crclU;
   const p = pcfDe(d), g5 = !!v.dial || (v.tfgU!=null && v.tfgU<15), g4 = v.tfgU!=null && v.tfgU<30;
-  if(val==null && !v.dial) return {e:"sin", t:"Ingrese edad y creatinina en la pestaña Paciente."};
+  if(val==null && !v.dial) return {e:"sin", t:"Ingrese edad, sexo y creatinina en la pestaña Paciente."};
   const tier = v.dial ? d.r[d.r.length-1] : d.r.find(x => val >= x[0]);
   const out = {e:tier[1], t:tier[2]+`<sup>${sref(d)}</sup>`, pct:tier[3]};
   if(p.r && (g5 || g4)){

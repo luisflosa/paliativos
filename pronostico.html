@@ -641,7 +641,7 @@ function calc(){
   const T = {}; let corto = false;
   const fv = v("func"); let pps=NaN,kps=NaN,ecog=NaN;
   if(fv) [pps,kps,ecog] = fv.split("|").map(Number);
-  const edad=n("edad"), wbc=n("l_wbc"), lin=n("l_lin"), alb=n("l_alb"), col=n("l_col"), pcr=n("l_pcr");
+  const edad=n("edad"), wbc=(x=>x>0&&x<200?x*1000:x)(n("l_wbc")), lin=n("l_lin"), alb=n("l_alb"), col=n("l_col"), pcr=n("l_pcr");
   const linAbs = wbc*lin/100;
 
   // Funcionalidad
@@ -918,10 +918,10 @@ function calc(){
 
   // Hepatopatía terminal: complicaciones (mediana de sobrevida)
   {
-    const HX = {enc:["Encefalopatía grave o refractaria","12 meses",7],asc:["Ascitis refractaria","6 meses",6],shr2:["Síndrome hepatorrenal tipo 2","3–6 meses",6],shr1:["Síndrome hepatorrenal tipo 1","2–4 semanas",4]};
+    const HX = {enc:["Encefalopatía grave o refractaria","12 meses",7,4],asc:["Ascitis refractaria","6 meses",6,3],shr2:["Síndrome hepatorrenal tipo 2","3–6 meses",6,2],shr1:["Síndrome hepatorrenal tipo 1","2–4 semanas",4,1]};
     const sel = [...document.querySelectorAll(".hx:checked")].map(x=>HX[x.value]);
     if(sel.length){
-      sel.sort((a,b)=>a[2]-b[2]); const w = sel[0];
+      sel.sort((a,b)=>a[3]-b[3]); const w = sel[0];
       $("o-hx").innerHTML = card("Hepatopatía terminal", w[1], `Mediana de sobrevida con ${w[0].toLowerCase()}: ${w[1]} (sin complicaciones, unos 2 años; la muerte puede ser súbita)<sup>18</sup>.`, w[2]<=6?"ev":"aj");
       T.hx = [`Mediana ${w[1]}`, `Mediana ${w[1]}`, w[2]<=6?"ev":"aj", w[2]];
     } else { $("o-hx").innerHTML = ""; T.hx = ["—","Sin complicaciones marcadas","na",7]; }

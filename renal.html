@@ -185,6 +185,7 @@ details.imp summary{cursor:pointer;font-size:.84rem;color:var(--pri);font-weight
     <li>Boustani M, et al. Aging Health 2008; 4: 311. doi: 10.2217/1745509X.4.3.311</li>
     <li>Curtin D, et al. Age Ageing 2021; 50: 465. doi: 10.1093/ageing/afaa159</li>
     <li>Twycross R, Wilcock A, Howard P (eds). Palliative Care Formulary, 5.ª ed. palliativedrugs.com 2014.</li>
+    <li>Woosley RL, Heise CW, Gallo T, et al. QTdrugs List. CredibleMeds.org (revisión 12-dic-2023).</li>
   </ol>
   <p style="margin:8px 0 0">Herramienta de apoyo; no reemplaza el juicio clínico. Los porcentajes y las dosis calculadas son orientativos: titule según respuesta, edad y fragilidad.</p>
 </div>
@@ -1050,9 +1051,199 @@ const CYP = {
 "P-gp":{s:["Digoxina","Loperamida"],i:["Amiodarona","Claritromicina"],d:["Carbamazepina"]}
 };
 DRUGS.forEach(d => { if(["Amiodarona","Citalopram","Fluconazol","Claritromicina","Ciprofloxacino","Cloroquina","Clorpromazina","Haloperidol","Levomepromazina","Domperidona","Metadona","Ondansetrón","Propofol"].includes(d.n) && !(d.t||[]).includes("QT")) (d.t = d.t||[]).push("QT"); });
+/* ===== Ampliación de interacciones (v1.1) — se SUMAN a INTER; no reemplazan ===== */
+/* QT por nivel de riesgo: CredibleMeds (revisión 12-dic-2023) y PCF8 cap. 20 */
+const QT_KR = ["Amiodarona","Citalopram","Haloperidol","Clorpromazina","Levomepromazina","Domperidona","Ondansetrón","Metadona","Propofol","Fluconazol","Claritromicina","Ciprofloxacino","Cloroquina","Hidroxicloroquina","Antimoniato de meglumina o estibogluconato"];
+const QT_PR = ["Venlafaxina","Mirtazapina","Imipramina","Nortriptilina","Granisetrón","Prometazina","Buprenorfina","Tramadol","Tizanidina","Primaquina","Artemeter con lumefantrina","Levetiracetam","Oxitocina"];
+const QT_CR = ["Fluoxetina","Sertralina","Trazodona","Amitriptilina","Olanzapina","Quetiapina","Risperidona","Metoclopramida","Hidroxizina","Difenhidramina","Loperamida","Metronidazol","Famotidina","Omeprazol","Pantoprazol","Lansoprazol","Furosemida","Hidroclorotiazida","Hidrato de cloral","Trimetoprim-sulfametoxazol","Salbutamol","Epinefrina (adrenalina)"];
+
+const TAG2 = {
+  antidopa: ["Metoclopramida","Haloperidol","Olanzapina","Quetiapina","Risperidona","Clorpromazina","Levomepromazina","Proclorperazina","Prometazina"],
+  procinetico: ["Metoclopramida","Domperidona"],
+  antimusc: ["Butilbromuro de hioscina","Glicopirronio","Atropina","Escopolamina (parche)","Biperideno","Oxibutinina","Amitriptilina","Imipramina","Nortriptilina","Clorfenamina","Difenhidramina","Hidroxizina","Prometazina","Dimenhidrinato","Ciclizina","Clorpromazina","Levomepromazina"],
+  sulfonilurea: ["Glibenclamida","Gliclazida"],
+  insulina: ["Insulina regular (cristalina)","Insulina NPH"],
+  antidiab: ["Sitagliptina","Metformina","Glibenclamida","Gliclazida","Insulina regular (cristalina)","Insulina NPH","Dapagliflozina","Empagliflozina","Pioglitazona"],
+  betabloq: ["Atenolol","Propranolol","Metoprolol"],
+  hipoNa: ["Fluoxetina","Sertralina","Citalopram","Duloxetina","Venlafaxina","Carbamazepina","Oxcarbazepina","Hidroclorotiazida","Furosemida","Espironolactona"],
+  heparina: ["Enoxaparina","Heparina sódica"],
+  diurK: ["Furosemida","Hidroclorotiazida"],
+  inductor: ["Carbamazepina","Fenitoína","Fenobarbital"],
+  aminoglu: ["Gentamicina"],
+  quelante: ["Hierro oral","Hidróxido de aluminio y magnesio con simeticona","Hidróxido de magnesio","Colestiramina"],
+  quinolona: ["Ciprofloxacino"],
+  tetraciclina: ["Doxiciclina"],
+  tricíclico: ["Amitriptilina","Imipramina","Nortriptilina"],
+  iSGLT2: ["Dapagliflozina","Empagliflozina"],
+  fibrato: ["Gemfibrozilo","Fenofibrato"],
+  anticonc: ["Anticonceptivo oral combinado","Levonorgestrel","Etonogestrel (implante)"],
+  inhib3A4fuerte: ["Claritromicina","Fluconazol"],
+  hipotensor: ["Enalapril","Irbesartán","Losartán","Metildopa","Hidralazina","Atenolol","Propranolol","Metoprolol","Amlodipino","Clonidina","Isosorbida dinitrato","Nitroglicerina","Furosemida","Hidroclorotiazida","Espironolactona"],
+  nefrotox: ["Gentamicina"],
+  AINEcl: ["Ibuprofeno","Diclofenaco","Indometacina","Sulindaco","Naproxeno","Ketorolaco","Meloxicam","Celecoxib"]
+};
+
+/* a/b: etiqueta de grupo o "@Nombre" para un fármaco concreto. ref: 1 PCF8 · 10 PCF5 · 6 fichas técnicas · 11 CredibleMeds */
+const INTER2 = [
+ /* QT por niveles (la regla original QT+QT queda para riesgo conocido + conocido) */
+ {a:"QT",b:"QT_PR",nivel:"Moderada",efecto:"Un fármaco con riesgo conocido de torsade de pointes junto con otro que prolonga el QT (riesgo posible).",manejo:"Evitar si hay alternativa; ECG basal y tras iniciar, corregir K y Mg, usar la menor dosis.",ref:"1,11"},
+ {a:"QT",b:"QT_CRx",nivel:"Moderada",efecto:"Riesgo conocido de torsade de pointes más un fármaco de riesgo condicional (sube con hipopotasemia, hipomagnesemia, bradicardia, sobredosis o interacción).",manejo:"Vigilar electrolitos y ECG si hay otros factores de riesgo.",ref:"1,11"},
+ /* Antidopaminérgicos y procinéticos */
+ {a:"@Metoclopramida",b:"antidopa",nivel:"Grave",efecto:"Suma de bloqueo dopaminérgico: síntomas extrapiramidales, acatisia y, rara vez, síndrome neuroléptico maligno.",manejo:"Evitar la combinación; si se usa, la menor dosis y vigilar rigidez, temblor e inquietud.",ref:"10,6"},
+ {a:"@Metoclopramida",b:"@Domperidona",nivel:"Moderada",efecto:"Dos procinéticos antidopaminérgicos: duplicidad terapéutica sin beneficio adicional y más efectos adversos.",manejo:"Usar uno solo.",ref:"10"},
+ {a:"procinetico",b:"antimusc",nivel:"Moderada",efecto:"El antimuscarínico bloquea la vía colinérgica por la que actúa el procinético: se anulan entre sí.",manejo:"Evitar la combinación; si hay obstrucción intestinal, elegir según el objetivo (antisecretor o procinético).",ref:"10"},
+ {a:"@Metoclopramida",b:"@Ondansetrón",nivel:"Moderada",efecto:"Por vía IV se han descrito arritmias cardiacas ocasionales con la combinación.",manejo:"Preferir vía SC o PO; vigilar ritmo si se usan IV.",ref:"10"},
+ {a:"@Domperidona",b:"inhib3A4fuerte",nivel:"Grave",efecto:"Inhibidor potente de CYP3A4: aumenta los niveles de domperidona y el riesgo de QT largo y arritmia.",manejo:"Combinación contraindicada; usar otro antiemético.",ref:"6"},
+ {a:"@Olanzapina",b:"benzodiacepina",nivel:"Moderada",efecto:"Con olanzapina IM y benzodiacepina parenteral: hipotensión, bradicardia y depresión respiratoria.",manejo:"No administrar juntas por vía parenteral; separar al menos 1 h y vigilar signos vitales.",ref:"6"},
+ {a:"@Haloperidol",b:"inductor",nivel:"Moderada",efecto:"El inductor reduce aproximadamente a la mitad la concentración de haloperidol.",manejo:"Puede requerir mayor dosis; al retirar el inductor, reducirla.",ref:"10"},
+ /* Antidepresivos */
+ {a:"ISRS",b:"anticoagulante",nivel:"Moderada",efecto:"Los ISRS/IRSN inhiben la recaptación de serotonina plaquetaria: aumenta el riesgo de sangrado.",manejo:"Vigilar sangrado; valorar mirtazapina como alternativa.",ref:"1"},
+ {a:"ISRS",b:"AINE",nivel:"Moderada",efecto:"Mayor riesgo de sangrado digestivo alto.",manejo:"Evitar el AINE o asociar IBP.",ref:"1"},
+ {a:"ISRS",b:"antiagregante",nivel:"Moderada",efecto:"Mayor riesgo de sangrado.",manejo:"Vigilar sangrado; considerar IBP.",ref:"1"},
+ {a:"@Tramadol",b:"tricíclico",nivel:"Moderada",efecto:"Baja el umbral convulsivo y suma efecto serotoninérgico.",manejo:"Evitar si hay riesgo de convulsiones; usar la menor dosis.",ref:"10"},
+ {a:"@Citalopram",b:"@Omeprazol",nivel:"Moderada",efecto:"El omeprazol (CYP2C19) aumenta el citalopram y su efecto sobre el QT.",manejo:"Dosis máxima de citalopram 20 mg/día o cambiar a pantoprazol.",ref:"6"},
+ {a:"hipoNa",b:"hipoNa",nivel:"Moderada",efecto:"Riesgo aditivo de hiponatremia (SIADH o pérdida renal de sodio), sobre todo en mayores de 65 años.",manejo:"Medir sodio antes y a las 2–4 semanas; vigilar confusión, náusea o caídas.",ref:"10,1"},
+ /* Glucemia */
+ {a:"corticosteroide",b:"antidiab",nivel:"Moderada",efecto:"El corticoide antagoniza el efecto hipoglucemiante: hiperglucemia.",manejo:"Controlar glucemia; ajustar el antidiabético o la insulina mientras dure el corticoide y al retirarlo.",ref:"10"},
+ {a:"@Fluconazol",b:"sulfonilurea",nivel:"Grave",efecto:"El fluconazol (CYP2C9) aumenta la sulfonilurea: hipoglucemia grave.",manejo:"Reducir la sulfonilurea o cambiar a insulina mientras dure el azol; controlar glucemia.",ref:"6"},
+ {a:"@Claritromicina",b:"sulfonilurea",nivel:"Moderada",efecto:"Hipoglucemia por aumento de la sulfonilurea.",manejo:"Controlar glucemia; considerar otro antibiótico.",ref:"6"},
+ {a:"@Trimetoprim-sulfametoxazol",b:"sulfonilurea",nivel:"Moderada",efecto:"Hipoglucemia, sobre todo en ancianos o con insuficiencia renal.",manejo:"Controlar glucemia; reducir la sulfonilurea si es necesario.",ref:"6"},
+ {a:"quinolona",b:"antidiab",nivel:"Moderada",efecto:"Las fluoroquinolonas causan disglucemia (hipo o hiperglucemia).",manejo:"Controlar glucemia durante el tratamiento.",ref:"6"},
+ {a:"betabloq",b:"sulfonilurea",nivel:"Leve",efecto:"El betabloqueante enmascara los síntomas adrenérgicos de la hipoglucemia (temblor, taquicardia).",manejo:"Educar sobre síntomas no enmascarados (sudoración, confusión); controlar glucemia.",ref:"6"},
+ {a:"betabloq",b:"insulina",nivel:"Leve",efecto:"El betabloqueante enmascara los síntomas adrenérgicos de la hipoglucemia.",manejo:"Controlar glucemia; preferir betabloqueante cardioselectivo.",ref:"6"},
+ {a:"@Octreótido",b:"antidiab",nivel:"Leve",efecto:"El octreótido altera la secreción de insulina y glucagón: hipo o hiperglucemia.",manejo:"Controlar glucemia al iniciar o cambiar la dosis.",ref:"6"},
+ {a:"iSGLT2",b:"diurK",nivel:"Moderada",efecto:"Suma de efecto diurético: hipovolemia e hipotensión.",manejo:"Vigilar volemia y función renal; valorar reducir el diurético.",ref:"6"},
+ /* Potasio, sodio y electrolitos */
+ {a:"heparina",b:"espironolactona",nivel:"Moderada",efecto:"La heparina inhibe la aldosterona: hiperpotasemia.",manejo:"Medir potasio antes y durante el tratamiento, sobre todo si dura más de 1 semana.",ref:"10"},
+ {a:"heparina",b:"IECA_ARA",nivel:"Moderada",efecto:"Hiperpotasemia (más con diabetes o insuficiencia renal).",manejo:"Medir potasio antes y durante el tratamiento.",ref:"10"},
+ {a:"espironolactona",b:"TMP-SMX",nivel:"Grave",efecto:"Hiperpotasemia potencialmente grave, sobre todo en ancianos o con insuficiencia renal.",manejo:"Evitar; si es necesario, controlar potasio a los 3–5 días.",ref:"10"},
+ {a:"espironolactona",b:"AINE",nivel:"Moderada",efecto:"El AINE reduce el efecto natriurético y aumenta el riesgo de hiperpotasemia y lesión renal.",manejo:"Evitar el AINE o controlar potasio y creatinina.",ref:"10"},
+ {a:"diurK",b:"QT",nivel:"Moderada",efecto:"La hipopotasemia por diurético aumenta el riesgo de arritmia con fármacos que prolongan el QT.",manejo:"Mantener K y Mg en rango normal; controlar electrolitos.",ref:"10"},
+ {a:"diurK",b:"digoxina",nivel:"Moderada",efecto:"La hipopotasemia aumenta el riesgo de toxicidad digitálica.",manejo:"Controlar potasio y, si es posible, niveles de digoxina.",ref:"10"},
+ {a:"diurK",b:"corticosteroide",nivel:"Leve",efecto:"Pérdida aditiva de potasio.",manejo:"Controlar potasio.",ref:"10"},
+ {a:"@Digoxina",b:"@Espironolactona",nivel:"Leve",efecto:"La espironolactona aumenta la digoxina hasta 25 % e interfiere con algunas mediciones.",manejo:"Vigilar signos de toxicidad.",ref:"10"},
+ {a:"aminoglu",b:"@Furosemida",nivel:"Grave",efecto:"Ototoxicidad y nefrotoxicidad aditivas.",manejo:"Evitar; si es necesario, niveles del aminoglucósido y función renal.",ref:"10"},
+ {a:"aminoglu",b:"AINE",nivel:"Moderada",efecto:"Nefrotoxicidad aditiva.",manejo:"Evitar el AINE durante el aminoglucósido.",ref:"10"},
+ /* Anticoagulación */
+ {a:"@Warfarina",b:"@Metronidazol",nivel:"Grave",efecto:"El metronidazol inhibe el metabolismo de la warfarina: INR muy elevado y sangrado.",manejo:"Evitar; si es indispensable, reducir warfarina 25–35 % e INR a los 3–5 días.",ref:"10,6"},
+ {a:"@Warfarina",b:"@Trimetoprim-sulfametoxazol",nivel:"Grave",efecto:"Aumento importante del INR y riesgo de sangrado.",manejo:"Usar otro antibiótico; si no es posible, INR a los 3–5 días.",ref:"6"},
+ {a:"@Warfarina",b:"@Fluconazol",nivel:"Grave",efecto:"Inhibición de CYP2C9: INR elevado y sangrado.",manejo:"Reducir warfarina y controlar INR a los 3–5 días; considerar nistatina tópica si basta.",ref:"6"},
+ {a:"@Warfarina",b:"@Amiodarona",nivel:"Grave",efecto:"La amiodarona aumenta el efecto de la warfarina durante semanas o meses.",manejo:"Reducir warfarina 30–50 % y controlar INR semanalmente.",ref:"6"},
+ {a:"@Warfarina",b:"@Ciprofloxacino",nivel:"Moderada",efecto:"Aumento del INR.",manejo:"Controlar INR a los 3–5 días.",ref:"6"},
+ {a:"@Warfarina",b:"@Claritromicina",nivel:"Moderada",efecto:"Aumento del INR.",manejo:"Controlar INR a los 3–5 días.",ref:"6"},
+ {a:"@Warfarina",b:"acetaminofen",nivel:"Moderada",efecto:"Paracetamol regular ≥ 1.3 g/día por más de 1 semana puede elevar el INR (> 6); ≤ 2 g/semana no lo afecta.",manejo:"Si se usa de forma regular, controlar INR.",ref:"10"},
+ {a:"@Warfarina",b:"corticosteroide",nivel:"Moderada",efecto:"El corticoide aumenta el INR (requiere reducir warfarina en cerca de la mitad de los pacientes).",manejo:"INR semanal por 2–3 semanas al iniciar o cambiar la dosis del corticoide.",ref:"10"},
+ {a:"@Warfarina",b:"@Tramadol",nivel:"Moderada",efecto:"Aumento del INR y sangrado.",manejo:"Controlar INR al iniciar o suspender tramadol.",ref:"6"},
+ {a:"@Warfarina",b:"@Levotiroxina",nivel:"Leve",efecto:"Al corregir el hipotiroidismo aumenta el efecto anticoagulante.",manejo:"Controlar INR al ajustar la levotiroxina.",ref:"6"},
+ {a:"@Warfarina",b:"inductor",nivel:"Moderada",efecto:"El inductor reduce el efecto de la warfarina (INR bajo); al suspenderlo, el INR sube.",manejo:"Controlar INR al iniciar y al retirar el inductor.",ref:"6"},
+ /* Anticonvulsivantes y corticoides */
+ {a:"inductor",b:"corticosteroide",nivel:"Moderada",efecto:"El inductor acelera el metabolismo del corticoide; la fenitoína reduce la dexametasona a 25–50 %. La dexametasona también altera la fenitoína.",manejo:"Puede requerir el doble o más de corticoide; vigilar niveles de fenitoína.",ref:"10"},
+ {a:"@Ácido valproico",b:"inductor",nivel:"Moderada",efecto:"El inductor aumenta la eliminación del valproato; el valproato aumenta los niveles de fenobarbital, fenitoína y del metabolito de la carbamazepina.",manejo:"Vigilar control de crisis y toxicidad; niveles si están disponibles.",ref:"10"},
+ {a:"@Ácido valproico",b:"@Lamotrigina",nivel:"Grave",efecto:"El valproato duplica la concentración de lamotrigina: riesgo de exantema grave (Stevens-Johnson).",manejo:"Usar la mitad de la dosis de lamotrigina y titular más lento.",ref:"6"},
+ {a:"inductor",b:"@Lamotrigina",nivel:"Moderada",efecto:"El inductor reduce la lamotrigina a la mitad.",manejo:"Puede requerir el doble de dosis.",ref:"6"},
+ {a:"inductor",b:"acetaminofen",nivel:"Moderada",efecto:"Los inductores pueden aumentar el riesgo de hepatotoxicidad por paracetamol.",manejo:"Evitar dosis máximas prolongadas; preferir ≤ 3 g/día.",ref:"10"},
+ {a:"inductor",b:"@Metronidazol",nivel:"Leve",efecto:"Fenobarbital y fenitoína reducen el metronidazol.",manejo:"Puede requerir 2–3 veces la dosis si no hay respuesta.",ref:"10"},
+ {a:"@Metronidazol",b:"@Fenitoína",nivel:"Moderada",efecto:"El metronidazol aumenta los niveles de fenitoína.",manejo:"Vigilar toxicidad (ataxia, nistagmo).",ref:"10"},
+ {a:"inductor",b:"anticonc",nivel:"Grave",efecto:"Falla anticonceptiva por aumento del metabolismo hormonal.",manejo:"Usar DIU de cobre, DIU de levonorgestrel o medroxiprogesterona inyectable.",ref:"6"},
+ /* Antimicrobianos */
+ {a:"@Tizanidina",b:"@Ciprofloxacino",nivel:"Grave",efecto:"El ciprofloxacino (CYP1A2) multiplica los niveles de tizanidina: hipotensión y sedación profunda.",manejo:"Combinación contraindicada.",ref:"6"},
+ {a:"@Teofilina",b:"@Ciprofloxacino",nivel:"Grave",efecto:"Aumento de teofilina: convulsiones y arritmias.",manejo:"Evitar o reducir teofilina y medir niveles.",ref:"6"},
+ {a:"@Teofilina",b:"@Claritromicina",nivel:"Moderada",efecto:"Aumento de los niveles de teofilina.",manejo:"Vigilar toxicidad y niveles.",ref:"6"},
+ {a:"@Colchicina",b:"@Claritromicina",nivel:"Grave",efecto:"Inhibición de CYP3A4 y P-gp: toxicidad por colchicina potencialmente fatal.",manejo:"Combinación contraindicada con insuficiencia renal o hepática; en los demás, suspender la colchicina durante el antibiótico.",ref:"6"},
+ {a:"@Colchicina",b:"@Fluconazol",nivel:"Moderada",efecto:"Aumento de la colchicina.",manejo:"Reducir dosis de colchicina y vigilar toxicidad.",ref:"6"},
+ {a:"@Colchicina",b:"estatina",nivel:"Moderada",efecto:"Miopatía y rabdomiólisis.",manejo:"Vigilar dolor muscular y CPK.",ref:"6"},
+ {a:"@Ergotamina",b:"inhib3A4fuerte",nivel:"Grave",efecto:"Ergotismo: vasoespasmo e isquemia periférica o cerebral.",manejo:"Combinación contraindicada.",ref:"6"},
+ {a:"quinolona",b:"quelante",nivel:"Moderada",efecto:"Los cationes (Fe, Al, Mg) reducen mucho la absorción del ciprofloxacino.",manejo:"Dar el ciprofloxacino 2 h antes o 6 h después.",ref:"6"},
+ {a:"tetraciclina",b:"quelante",nivel:"Moderada",efecto:"Los cationes reducen la absorción de la doxiciclina.",manejo:"Separar 2–3 h.",ref:"6"},
+ {a:"quinolona",b:"corticosteroide",nivel:"Moderada",efecto:"Mayor riesgo de tendinitis y rotura de tendón, sobre todo en mayores de 60 años.",manejo:"Evitar si hay alternativa; suspender ante dolor tendinoso.",ref:"6"},
+ {a:"@Levotiroxina",b:"quelante",nivel:"Moderada",efecto:"Menor absorción de levotiroxina.",manejo:"Separar al menos 4 h.",ref:"6"},
+ {a:"@Ácido ibandrónico",b:"quelante",nivel:"Moderada",efecto:"Los cationes impiden la absorción del bifosfonato oral.",manejo:"Tomarlo en ayunas y esperar 60 min antes de otros fármacos.",ref:"6"},
+ {a:"@Gabapentina",b:"@Hidróxido de aluminio y magnesio con simeticona",nivel:"Leve",efecto:"El antiácido reduce la absorción de gabapentina cerca de 20 %.",manejo:"Dar gabapentina 2 h después del antiácido.",ref:"6"},
+ /* Estatinas y cardiovascular */
+ {a:"estatina",b:"@Gemfibrozilo",nivel:"Grave",efecto:"Miopatía y rabdomiólisis.",manejo:"Evitar; si se necesita fibrato, usar fenofibrato.",ref:"6"},
+ {a:"estatina",b:"@Fenofibrato",nivel:"Leve",efecto:"Riesgo de miopatía algo mayor.",manejo:"Vigilar síntomas musculares.",ref:"6"},
+ {a:"@Simvastatina",b:"@Amiodarona",nivel:"Moderada",efecto:"La amiodarona aumenta la simvastatina: miopatía.",manejo:"Máximo 20 mg/día de simvastatina.",ref:"6"},
+ {a:"@Amiodarona",b:"betabloq",nivel:"Moderada",efecto:"Bradicardia y bloqueo AV.",manejo:"Vigilar frecuencia cardiaca y ECG.",ref:"6"},
+ {a:"@Clonidina",b:"betabloq",nivel:"Moderada",efecto:"Al suspender la clonidina con betabloqueante: hipertensión de rebote grave.",manejo:"Retirar primero el betabloqueante y luego la clonidina de forma gradual.",ref:"6"},
+ {a:"@Levomepromazina",b:"hipotensor",nivel:"Leve",efecto:"Hipotensión postural aditiva.",manejo:"Iniciar con dosis bajas; vigilar presión y caídas.",ref:"6"},
+ {a:"@Furosemida",b:"@Risperidona",nivel:"Moderada",efecto:"En ancianos con demencia, la combinación se asoció a mayor mortalidad.",manejo:"Evitar salvo que el beneficio sea claro.",ref:"10"},
+ {a:"corticosteroide",b:"@Salbutamol",nivel:"Leve",efecto:"Con dosis altas: hipopotasemia aditiva.",manejo:"Controlar potasio.",ref:"10"},
+ {a:"AINEcl",b:"AINEcl",nivel:"Grave",efecto:"Dos AINE juntos: más riesgo de sangrado digestivo y daño renal sin más analgesia.",manejo:"Usar un solo AINE.",ref:"1"}
+];
+
+/* Aplicar etiquetas nuevas */
+DRUGS.forEach(d => {
+  d.t = (d.t||[]).filter(x => x!=="QT");
+  if(QT_KR.includes(d.n)) d.t.push("QT");
+  if(QT_PR.includes(d.n)) d.t.push("QT_PR");
+  if(QT_CR.includes(d.n)){ d.t.push("QT_CR"); if(!TAG2.diurK.includes(d.n)) d.t.push("QT_CRx"); }
+  for(const [tag, ns] of Object.entries(TAG2)) if(ns.includes(d.n) && !d.t.includes(tag)) d.t.push(tag);
+  d.t.push("@"+d.n);
+});
+INTER.push(...INTER2);
+/* ===== Completar dosis hepáticas y renales (v1.1) ===== */
+/* t: texto (si cambia), p: % de la dosis habitual en Child-Pugh B, c: % en Child-Pugh C */
+const HEP_UPD = {
+ "Paracetamol (acetaminofén)":{p:50,c:38},
+ "Ibuprofeno":{p:50},
+ "Indometacina":{t:"Sin dosis hepática establecida: usar la dosis mínima del rango, VO 25 mg c/12 h (máximo 50 mg/día, ≈ 33 % del máximo). Evitar en Child-Pugh C, ascitis o varices (sangrado y falla renal).",p:33},
+ "Sulindaco":{p:50},
+ "Ketorolaco":{t:"Dosis mínima por el menor tiempo: VO 10 mg c/6–8 h (máximo 30 mg/día) o IV/IM 15 mg c/6 h (máximo 60 mg/día, 50 %); máximo 5 días. Evitar en Child-Pugh C.",p:50},
+ "Meloxicam":{p:50},
+ "Metamizol (dipirona)":{p:50},
+ "Fentanilo":{t:"Child-Pugh B: iniciar con la menor dosis (SC 12.5–25 mcg p.r.n.) y titular lento; parche solo con dolor estable y desde 12 mcg/h. Evitar el parche en Child-Pugh C."},
+ "Metadona":{c:50},
+ "Buprenorfina":{t:"Child-Pugh B: iniciar con la dosis más baja (parche 5 mcg/h c/7 días) y titular lento. Child-Pugh C: evitar o reducir la dosis inicial 25–50 %.",c:50},
+ "Alfentanilo":{t:"Child-Pugh B: iniciar SC 50–100 mcg p.r.n. y titular (metabolismo hepático, CYP3A4)."},
+ "Nefopam":{t:"Reducir la dosis: 30 mg c/8 h (dosis mínima del rango, ≈ 33 % del máximo).",p:33},
+ "Ketamina":{t:"Sin dosis hepática establecida: iniciar con la menor dosis del rango (VO 10 mg c/8 h) y titular lento; vigilar transaminasas con uso prolongado."},
+ "Lidocaína":{t:"Infusión IV: reducir la dosis ≈ 50 % en hepatopatía grave (metabolismo hepático). Parche 5 %: sin ajuste.",p:50,c:50},
+ "Baclofeno":{p:33},
+ "Imipramina":{t:"Iniciar 10 mg/noche (dosis mínima) y titular lento según tolerancia."},
+ "Nortriptilina":{t:"Iniciar 10 mg/noche (dosis mínima) y titular lento según tolerancia."},
+ "Levomepromazina":{t:"Child-Pugh B: iniciar 2.5–3.125 mg al acostarse (VO/SC) y titular."},
+ "Temazepam":{t:"Child-Pugh B: iniciar 5 mg al acostarse."},
+ "Carbamazepina":{t:"Solo tras valorar beneficio/riesgo: iniciar 50–100 mg c/12 h y titular lento con niveles y transaminasas."},
+ "Fenitoína":{p:75,c:75},
+ "Oxcarbazepina":{t:"Leve a moderada: sin ajuste (iniciar 300 mg c/12 h). Grave: no estudiada; iniciar 75 mg c/12 h."},
+ "Domperidona":{p:33},
+ "Ciclizina":{t:"Iniciar VO 50 mg c/12 h o SC 25 mg c/12 h (≈ 67 %); vigilar sedación.",p:67},
+ "Proclorperazina":{p:50},
+ "Octreótido":{t:"Cirrosis: iniciar 50–100 mcg/24 h SC y titular; dosis de mantenimiento menores pueden bastar."},
+ "Loperamida":{t:"Child-Pugh B: iniciar 2 mg (en vez de 4 mg) y repetir solo tras deposición; vigilar sedación. Child-Pugh C: dosis única de 2 mg."},
+ "Escopolamina (parche)":{t:"1 parche c/72 h; retirar si hay confusión. No cortar el parche; si se requiere ajuste, preferir butilbromuro de hioscina SC (no atraviesa la barrera hematoencefálica)."},
+ "Clorfenamina":{p:50},
+ "Hidroxizina":{p:33},
+ "Amiodarona":{t:"Sin ajuste establecido: dosis mínima de mantenimiento (100 mg/día); transaminasas basales y periódicas. Reducir o suspender si suben > 3 veces lo normal."},
+ "Hidroclorotiazida":{t:"Iniciar 12.5 mg/día; evitar con encefalopatía o hiponatremia (las alteraciones electrolíticas pueden precipitar coma hepático).",p:50},
+ "Enoxaparina":{t:"Sin ajuste por Child-Pugh: dosis habitual por peso; vigilar sangrado y plaquetas. La cirrosis no protege de la trombosis."},
+ "Heparina sódica":{t:"Dosis habitual guiada por TTPa; el TTPa basal puede estar prolongado en cirrosis (considerar anti-Xa si está disponible)."},
+ "Apixabán":{t:"Child-Pugh B: dosis habitual (5 mg c/12 h) con precaución y vigilancia de sangrado. Child-Pugh C: evitar."},
+ "Glibenclamida":{t:"Dosis inicial y de mantenimiento conservadoras (1.25–2.5 mg/día). Evitar en hepatopatía grave (Child-Pugh C): hipoglucemia prolongada.",p:50},
+ "Gliclazida":{p:50},
+ "Insulina regular (cristalina)":{t:"Menor gluconeogénesis y depuración de insulina: iniciar con 0.2–0.3 UI/kg/día y titular por glucemias capilares."},
+ "Trimetoprim-sulfametoxazol":{t:"Dosis habitual; evitar en hepatopatía grave o colestasis (riesgo de hepatotoxicidad)."},
+ "Fluconazol":{t:"Sin ajuste establecido: dosis habitual; vigilar transaminasas y suspender si hay signos de hepatitis."},
+ "Albendazol":{t:"Dosis única: sin ajuste. Esquemas prolongados: transaminasas basales y cada 2 semanas; suspender si suben de forma importante."},
+ "Cloroquina":{t:"Dosis habitual con precaución; vigilar transaminasas (se concentra en el hígado)."},
+ "Hidroxicloroquina":{t:"Dosis habitual con precaución; vigilar transaminasas."}
+};
+/* Renal: [min de CrCl/TFG de la franja, texto (si cambia), %] */
+const REN_UPD = {
+ "Hidróxido de magnesio":[30,"Usar la dosis mínima (2.4 g/día, 50 %) y vigilar magnesio sérico; contraindicado en insuficiencia renal grave.",50],
+ "Glibenclamida":[30,null,50]
+};
+DRUGS.forEach(d => {
+  const u = HEP_UPD[d.n];
+  if(u && d.h){ if(u.t) d.h[1] = u.t; if(u.p!=null) d.h[2] = u.p; if(u.c!=null) d.hc = u.c; }
+  const r = REN_UPD[d.n];
+  if(r && d.r){ const x = d.r.find(z => z[0]===r[0]); if(x){ if(r[1]) x[2] = r[1]; x[3] = r[2]; } }
+});
+/* Corroborado con PCF5 (además de ficha técnica) */
+["Fluconazol","Nitrofurantoína","Glibenclamida","Metformina","Pioglitazona","Medroxiprogesterona","Enoxaparina","Codeína","Alprazolam","Diclofenaco","Ibuprofeno","Hidróxido de magnesio","Pantoprazol"].forEach(n => { const d = DRUGS.find(x=>x.n===n); if(d && !d.src) d.src = d.lom ? "2,6,10" : "6,10"; });
 const PRODROGA = ["Codeína","Codeína con paracetamol","Tramadol"];
 /* PCF8 cap. 20, recuadro B: riesgo conocido de QT largo y torsade de pointes */
-const QT_CONOCIDO = ["Amiodarona","Citalopram","Fluconazol","Claritromicina","Ciprofloxacino","Cloroquina","Clorpromazina","Haloperidol","Levomepromazina","Domperidona","Metadona","Ondansetrón","Propofol"];
+const QT_CONOCIDO = ["Amiodarona","Citalopram","Haloperidol","Clorpromazina","Levomepromazina","Domperidona","Ondansetrón","Metadona","Propofol","Fluconazol","Claritromicina","Ciprofloxacino","Cloroquina","Hidroxicloroquina","Antimoniato de meglumina o estibogluconato"];
 function cypInter(sel){
   const out = [], vis = new Set();
   for(const [enz, x] of Object.entries(CYP)){
@@ -1177,16 +1368,17 @@ function evalHep(d, cp){
   }
   if(p.h){
     const pe = PCF_EST[p.h[0]];
-    return {e: RANK[pe] >= RANK[h[0]] ? pe : h[0], t:esc(p.h[1])+"<sup>1</sup>"+bio, n: h[1] ? esc(h[1])+hs : ""};
+    return {e: RANK[pe] >= RANK[h[0]] ? pe : h[0], t:esc(p.h[1])+"<sup>1</sup>"+bio, n: h[1] ? esc(h[1])+hs : "", pct: RANK[pe]>=2 && d.hc==null ? undefined : d.hc};
   }
-  return {e:h[0]==="ok"?"ok":h[0], t:esc(h[1])+hs+bio, pct:h[2]};
+  if(/(grave|child-pugh c)[^.]{0,40}(evitar|contraindicad)|evitar en (child-pugh c|hepatopat[ií]a grave|insuficiencia hep[aá]tica grave)/i.test(h[1])) return {e:"evitar", t:esc(h[1])+hs+bio};
+  return {e:h[0]==="ok"?"ok":h[0], t:esc(h[1])+hs+bio, pct: d.hc!=null ? d.hc : h[2]};
 }
 function interacciones(sel){
   const out=[], vis=new Set();
   for(let i=0;i<sel.length;i++) for(let j=i+1;j<sel.length;j++){
     const A=sel[i].t||[], B=sel[j].t||[];
     for(const r of INTER) if((A.includes(r.a)&&B.includes(r.b)) || (A.includes(r.b)&&B.includes(r.a))){
-      const k=sel[i].n+"|"+sel[j].n+"|"+r.a+r.b; if(!vis.has(k)){vis.add(k); out.push({par:sel[i].n+" + "+sel[j].n, ...r});}
+      const k=sel[i].n+"|"+sel[j].n+"|"+r.a+r.b; if(!vis.has(k)){vis.add(k); out.push({par:sel[i].n+" + "+sel[j].n, ...r, esp:(r.a+r.b).includes("@"), pk:[sel[i].n,sel[j].n].sort().join("|")});}
     }
   }
   return out;
@@ -1264,19 +1456,19 @@ function render(){
     dosisPac[id] = inp.value; $("r_"+id).innerHTML = inp.value>0 ? calcTxt(+inp.value, x.pct) : "";
   });
   if(sel.length){
-    const acb = sel.reduce((s,d)=>s+(ACB[d.n]||0),0), qt = sel.filter(d=>(d.t||[]).includes("QT") || QT_CONOCIDO.includes(d.n)), qtk = qt.filter(d=>QT_CONOCIDO.includes(d.n));
+    const acb = sel.reduce((s,d)=>s+(ACB[d.n]||0),0), qt = sel.filter(d=>(d.t||[]).some(x=>x==="QT"||x==="QT_PR"||x==="QT_CR")), qtk = qt.filter(d=>QT_CONOCIDO.includes(d.n)), qtp = qt.filter(d=>QT_PR.includes(d.n)), qtc3 = qt.filter(d=>QT_CR.includes(d.n));
     const edadP = +$("edad").value, fac = [edadP>70?"edad > 70 años":"", $("sexo").value==="F"?"sexo femenino":"", sel.some(d=>d.n==="Furosemida")?"diurético de asa (alteración electrolítica)":"", (v.tfgU!=null&&v.tfgU<30)||v.dial?"insuficiencia renal":"", cp&&cp.c!=="A"?"insuficiencia hepática":""].filter(Boolean);
     const snc = sel.filter(d=>(d.t||[]).some(x=>SNC_TAGS.includes(x)) || SNC_N.includes(d.n));
     const lv = x => x ? "ajuste" : "ok";
     $("carga").innerHTML = `<div class="card"><h2>Carga de la lista</h2>
       <div class="blk ${acb>=3?"evitar":acb>0?"ajuste":"ok"}" style="margin:0 0 8px"><div class="bt"><span>Carga anticolinérgica (ACB)<sup>8</sup></span><span class="pct">${acb} pts</span></div><p>${acb>=3?"≥ 3: mayor riesgo de delirium, caídas y deterioro cognitivo; revisar los de 3 puntos.":acb>0?"Carga baja.":"Sin carga anticolinérgica."}${acb?` <span style="color:var(--mut)">(${sel.filter(d=>ACB[d.n]).map(d=>esc(d.n)+" "+ACB[d.n]).join(", ")})</span>`:""}</p></div>
-      <div class="blk ${qt.length>=2||(qtk.length&&fac.length>=2)||(+$("qtc").value>500)||(+$("kpot").value>0&&+$("kpot").value<3.5)||(+$("mgn").value>0&&+$("mgn").value<1.7)?"evitar":lv(qt.length)}" style="margin:0 0 8px"><div class="bt"><span>Prolongan el QT</span><span class="pct">${qt.length}</span></div><p>${qtk.length?`<b>Riesgo conocido<sup>1</sup>:</b> ${qtk.map(d=>esc(d.n)).join(", ")}. `:""}${qt.length>qtk.length?`<b>Riesgo posible:</b> ${qt.filter(d=>!qtk.includes(d)).map(d=>esc(d.n)).join(", ")}.`:""}${qt.length?"":"Ninguno."}</p>${qt.length?`<div class="nt">${fac.length?`<b>Factores de riesgo del paciente:</b> ${fac.join(", ")}. `:""}Evitar combinar dos o más; dosis mínima eficaz. Con cardiopatía o factores de riesgo: ECG antes de iniciar y al estado estable (≈ 5 vidas medias), y potasio, calcio y magnesio en rango. QTc > 500 ms o aumento > 60 ms: riesgo serio de torsade de pointes. En los últimos días, el beneficio de haloperidol o levomepromazina supera el riesgo y no se requiere ECG<sup>1</sup>.</div>`:""}</div>
+      <div class="blk ${qtk.length>=2||(qtk.length&&qt.length>=2)||(qtk.length&&fac.length>=2)||((qtp.length+qtc3.length)>=2&&fac.length>=2)||(+$("qtc").value>500)||(+$("kpot").value>0&&+$("kpot").value<3.5)||(+$("mgn").value>0&&+$("mgn").value<1.7)?"evitar":lv(qt.length)}" style="margin:0 0 8px"><div class="bt"><span>Prolongan el QT</span><span class="pct">${qt.length}</span></div><p>${qtk.length?`<b>Riesgo conocido<sup>1</sup>:</b> ${qtk.map(d=>esc(d.n)).join(", ")}. `:""}${qtp.length?`<b>Riesgo posible<sup>11</sup>:</b> ${qtp.map(d=>esc(d.n)).join(", ")}. `:""}${qtc3.length?`<b>Riesgo condicional<sup>11</sup></b> (solo con hipopotasemia, hipomagnesemia, bradicardia, dosis alta o interacción): ${qtc3.map(d=>esc(d.n)).join(", ")}.`:""}${qt.length?"":"Ninguno."}</p>${qt.length?`<div class="nt">${fac.length?`<b>Factores de riesgo del paciente:</b> ${fac.join(", ")}. `:""}Evitar combinar dos o más; dosis mínima eficaz. Con cardiopatía o factores de riesgo: ECG antes de iniciar y al estado estable (≈ 5 vidas medias), y potasio, calcio y magnesio en rango. QTc > 500 ms o aumento > 60 ms: riesgo serio de torsade de pointes. En los últimos días, el beneficio de haloperidol o levomepromazina supera el riesgo y no se requiere ECG<sup>1</sup>.</div>`:""}</div>
       ${(()=>{const sg=sel.filter(d=>SER_GRAVE[d.n]), si=sel.filter(d=>SER_INCIERTO.includes(d.n)); if(!sg.length && !si.length) return "";
         const mec = new Set(sg.map(d=>SER_GRAVE[d.n])), riesgo = sg.length>=2;
         return `<div class="blk ${riesgo?"evitar":"ajuste"}" style="margin:0 0 8px"><div class="bt"><span>Toxicidad serotoninérgica<sup>1</sup></span><span class="pct">${sg.length}</span></div><p>${sg.length?`<b>Implicados:</b> ${sg.map(d=>esc(d.n)).join(", ")}. `:""}${si.length?`<b>Asociación incierta:</b> ${si.map(d=>esc(d.n)).join(", ")}.`:""}</p>${riesgo?`<div class="nt">${mec.size>=2?"Combinación de mecanismos distintos: riesgo de toxicidad grave. ":"Mismo mecanismo: más probable toxicidad leve a moderada. "}Vigilar agitación, temblor, mioclonías, clonus, hiperreflexia, diaforesis, taquicardia, hipertermia. Con varios serotoninérgicos o dosis altas, preferir alfentanilo, buprenorfina o morfina como opioide.</div>`:""}</div>`;})()}
       <div class="blk ${snc.length>=3?"evitar":lv(snc.length)}" style="margin:0"><div class="bt"><span>Depresores del SNC</span><span class="pct">${snc.length}</span></div><p>${snc.length>=3?"Tres o más: riesgo de sedación excesiva y depresión respiratoria. ":""}${snc.map(d=>esc(d.n)).join(", ")||"Ninguno."}</p></div></div>`;
   } else $("carga").innerHTML = "";
-  const hayQT = sel.some(d=>(d.t||[]).includes("QT"));
+  const hayQT = sel.some(d=>(d.t||[]).some(x=>x==="QT"||x==="QT_PR"||x==="QT_CR"));
   $("qtbox").style.display = hayQT ? "" : "none";
   const qtc=+$("qtc").value, kp=+$("kpot").value, mg=+$("mgn").value;
   const qal = [qtc>500?"QTc > 500 ms: alto riesgo de torsade de pointes; suspender o sustituir los fármacos que prolongan el QT si es posible":qtc>=470?"QTc prolongado (≥ 470 ms): evitar añadir otros fármacos que prolongan el QT":"", kp>0&&kp<3.5?"hipopotasemia: corregir":"", mg>0&&mg<1.7?"hipomagnesemia: corregir":""].filter(Boolean);
@@ -1289,8 +1481,11 @@ function render(){
   if($("anticip").dataset.k !== fvKey){ $("anticip").dataset.k = fvKey; $("anticip").innerHTML = (g5 ? fv("c","prescripción anticipada en ERC G5 o diálisis",BOXC) : "") + (hc ? fv("d","prescripción anticipada en hepatopatía grave (Child-Pugh C)",BOXD) : ""); }
 
   document.querySelectorAll("[data-tab]").forEach(x => x.onchange = () => { tabaco[x.dataset.tab] = x.value; render(); });
-  const al = interacciones(sel).concat(cypInter(sel));
-  $("alerta").innerHTML = al.length ? `<div class="alert"><h3>⚠ Interacciones a considerar</h3><ul>${al.map(a => `<li><b>${esc(a.par)}</b> (${esc(a.nivel)}${a.ref?"<sup>1</sup>":""}): ${esc(a.efecto)}<br><span style="color:#5a5266">Manejo: ${esc(a.manejo)}</span></li>`).join("")}</ul></div>` : "";
+  const ia = interacciones(sel), espP = new Set(ia.filter(x=>x.esp).map(x=>x.pk));
+  const ORD = {Grave:0, Moderada:1, Leve:3};
+  const al = ia.concat(cypInter(sel).filter(x => !espP.has(x.par.split(" + ").sort().join("|"))))
+    .sort((x,y) => (ORD[x.nivel] ?? 2) - (ORD[y.nivel] ?? 2));
+  $("alerta").innerHTML = al.length ? `<div class="alert"><h3>⚠ Interacciones a considerar</h3><ul>${al.map(a => `<li><b>${esc(a.par)}</b> (${esc(a.nivel)}${a.ref?"<sup>"+a.ref+"</sup>":""}): ${esc(a.efecto)}<br><span style="color:#5a5266">Manejo: ${esc(a.manejo)}</span></li>`).join("")}</ul></div>` : "";
 }
 function copiar(){
   const v = valores(), cp = childPugh(), sel = lista.map(buscarD).filter(Boolean);

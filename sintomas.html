@@ -225,6 +225,8 @@
   .grade-pick.tone button { border-width: 0 0 4px 0; }
   .grade-ends { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: 3px; }
   #fCriterionTxt:not(:empty) { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin-top: 2px; }
+  #fsScale.no-scale{display:none !important}
+  #fsScale.only-chemo .scale-ui,#fsScale.only-chemo #critWrap{display:none}
 </style>
 </head>
 <body>
@@ -277,7 +279,7 @@
       <div id="fSpecialTxt" class="plain" hidden></div>
     </fieldset>
 
-    <fieldset class="needs-term">
+    <fieldset class="needs-term" id="fsScale">
       <legend>6. Clasificación de intensidad</legend>
       <div class="muted" style="margin-bottom:6px">La intensidad no cambia las opciones de tratamiento; sirve para registrar y dar seguimiento.</div>
       <div id="fChemoRow">
@@ -294,7 +296,8 @@
         <div class="grade-pick" id="gradePick" role="radiogroup" aria-label="Grado"></div>
         <div class="grade-ends" id="gradeEnds" hidden><span>Sin síntoma</span><span>Peor imaginable</span></div>
       </div>
-      <div style="margin-top:8px">
+      <div id="fOnlyChemoNote" class="muted" hidden style="margin-top:6px">Este síntoma no tiene escala propia. Si se relaciona con quimioterapia u otro tratamiento oncológico, marque la casilla para graduarlo con CTCAE.</div>
+      <div style="margin-top:8px" id="critWrap">
         <span class="field-label" id="critLabel">Criterio del grado seleccionado</span>
         <textarea id="fCriterion" rows="2" placeholder="Escriba o pegue el criterio del grado elegido"></textarea>
         <div id="fCriterionTxt" class="plain" hidden></div>
@@ -3309,6 +3312,110 @@ byGrade: {
       "Tejido profundo": "Piel intacta o no, con coloración rojo oscura, marrón o púrpura persistente que no blanquea, o separación epidérmica con lecho oscuro o flictena sanguinolenta." });
   })();
 
+  // ===== Escalas validadas para síntomas que no tenían (11 dic 2026, versión 2.0) =====
+  (function () {
+    const R = {
+      back: "Back IN, Jenkins K, Blower A, Beckhelling J. A study comparing hyoscine hydrobromide and glycopyrrolate in the treatment of death rattle. Palliat Med. 2001;15(4):329–336. doi:10.1191/026921601678320313.",
+      dsfs: "Thomas-Stonell N, Greenberg J. Three treatment approaches and clinical factors in the reduction of drooling. Dysphagia. 1988;3(2):73–78. doi:10.1007/BF02412423.",
+      isi: "Bastien CH, Vallières A, Morin CM. Validation of the Insomnia Severity Index as an outcome measure for insomnia research. Sleep Med. 2001;2(4):297–307. doi:10.1016/S1389-9457(00)00065-4.",
+      phq9: "Kroenke K, Spitzer RL, Williams JB. The PHQ-9: validity of a brief depression severity measure. J Gen Intern Med. 2001;16(9):606–613. doi:10.1046/j.1525-1497.2001.016009606.x.",
+      pfeiffer: "Pfeiffer E. A short portable mental status questionnaire for the assessment of organic brain deficit in elderly patients. J Am Geriatr Soc. 1975;23(10):433–441. doi:10.1111/j.1532-5415.1975.tb00927.x.",
+      morse: "Morse JM, Morse RM, Tylko SJ. Development of a scale to identify the fall-prone patient. Can J Aging. 1989;8(4):366–377. doi:10.1017/S0714980800008576.",
+      braden: "Bergstrom N, Braden BJ, Laguzza A, Holman V. The Braden Scale for predicting pressure sore risk. Nurs Res. 1987;36(4):205–210.",
+      fearon: "Fearon K, Strasser F, Anker SD, et al. Definition and classification of cancer cachexia: an international consensus. Lancet Oncol. 2011;12(5):489–495. doi:10.1016/S1470-2045(10)70218-7.",
+      frankel: "Frankel HL, Hancock DO, Hyslop G, et al. The value of postural reduction in the initial management of closed injuries of the spine with paraplegia and tetraplegia. Paraplegia. 1969;7(3):179–192. doi:10.1038/sc.1969.30.",
+      mrc: "Medical Research Council. Aids to the examination of the peripheral nervous system. Memorandum No. 45. London: HMSO; 1976.",
+      fois: "Crary MA, Mann GD, Groher ME. Initial psychometric assessment of a functional oral intake scale for dysphagia in stroke patients. Arch Phys Med Rehabil. 2005;86(8):1516–1520. doi:10.1016/j.apmr.2004.11.049.",
+      nyha: "The Criteria Committee of the New York Heart Association. Nomenclature and Criteria for Diagnosis of Diseases of the Heart and Great Vessels. 9th ed. Boston: Little, Brown; 1994.",
+      ehra: "Wynn GJ, Todd DM, Webber M, et al. The European Heart Rhythm Association symptom classification for atrial fibrillation: validation and improvement through a simple modification. Europace. 2014;16(7):965–972. doi:10.1093/europace/eut395.",
+      esh: "Williams B, Mancia G, Spiering W, et al. 2018 ESC/ESH Guidelines for the management of arterial hypertension. Eur Heart J. 2018;39(33):3021–3104. doi:10.1093/eurheartj/ehy339.",
+      qsofa: "Seymour CW, Liu VX, Iwashyna TJ, et al. Assessment of clinical criteria for sepsis (Sepsis-3). JAMA. 2016;315(8):762–774. doi:10.1001/jama.2016.0288.",
+      curb: "Lim WS, van der Eerden MM, Laing R, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58(5):377–382. doi:10.1136/thorax.58.5.377.",
+      mascc: "Klastersky J, Paesmans M, Rubenstein EB, et al. The MASCC risk index: a multinational scoring system for identifying low-risk febrile neutropenic cancer patients. J Clin Oncol. 2000;18(16):3038–3051. doi:10.1200/JCO.2000.18.16.3038.",
+      poss: "Pasero C. Assessment of sedation during opioid administration for pain management. J Perianesth Nurs. 2009;24(3):186–190. doi:10.1016/j.jopan.2009.03.005.",
+      cows: "Wesson DR, Ling W. The Clinical Opiate Withdrawal Scale (COWS). J Psychoactive Drugs. 2003;35(2):253–259. doi:10.1080/02791072.2003.10400007.",
+      iciq: "Klovning A, Avery K, Sandvik H, Hunskaar S. Comparison of two questionnaires for assessing the severity of urinary incontinence: the ICIQ-UI SF versus the incontinence severity index. Neurourol Urodyn. 2009;28(5):411–415. doi:10.1002/nau.20674.",
+      iief5: "Rosen RC, Cappelleri JC, Smith MD, et al. Development and evaluation of an abridged, 5-item version of the International Index of Erectile Function (IIEF-5). Int J Impot Res. 1999;11(6):319–326. doi:10.1038/sj.ijir.3900472.",
+      goligher: "Goligher JC. Surgery of the anus, rectum and colon. 4th ed. London: Baillière Tindall; 1980.",
+      vip: "Jackson A. Infection control: a battle in vein. Infusion phlebitis. Nurs Times. 1998;94(4):68–71.",
+      mirels: "Mirels H. Metastatic disease in long bones: a proposed scoring system for diagnosing impending pathologic fractures. Clin Orthop Relat Res. 1989;(249):256–264.",
+      swiss: "Durrer B, Brugger H, Syme D. The medical on-site treatment of hypothermia: ICAR-MEDCOM recommendation. High Alt Med Biol. 2003;4(1):99–103. doi:10.1089/152702903321488979."
+    };
+    Object.assign(SCALES, {
+      BACK: { label: "Back (estertores)", grades: ["0", "1", "2", "3"], crit: {
+        "0": "Inaudible.", "1": "Audible solo muy cerca del paciente.", "2": "Audible al pie de la cama en un cuarto en silencio.", "3": "Audible a unos 6 metros (desde la puerta) en un cuarto en silencio." } },
+      DSFS: { label: "DSFS (sialorrea, severidad)", grades: ["1", "2", "3", "4", "5"], crit: {
+        "1": "Seco: nunca babea.", "2": "Leve: solo labios húmedos.", "3": "Moderado: humedece labios y mentón.", "4": "Severo: moja la ropa.", "5": "Profuso: moja ropa, manos, bandeja y objetos." } },
+      ISI: { label: "ISI (insomnio)", grades: ["0–7", "8–14", "15–21", "22–28"], crit: {
+        "0–7": "Sin insomnio clínicamente significativo.", "8–14": "Insomnio subclínico.", "15–21": "Insomnio clínico moderado.", "22–28": "Insomnio clínico severo." } },
+      PHQ9: { label: "PHQ-9 (depresión)", grades: ["0–4", "5–9", "10–14", "15–19", "20–27"], crit: {
+        "0–4": "Mínima.", "5–9": "Leve.", "10–14": "Moderada.", "15–19": "Moderadamente severa.", "20–27": "Severa. Preguntar siempre por el ítem 9 (ideas de muerte)." } },
+      PFEIFFER: { label: "Pfeiffer (SPMSQ)", grades: ["0–2", "3–4", "5–7", "8–10"], crit: {
+        "0–2": "Errores: función intelectual normal.", "3–4": "Errores: deterioro leve.", "5–7": "Errores: deterioro moderado.", "8–10": "Errores: deterioro severo. Sumar 1 error si no tuvo educación primaria; restar 1 con estudios superiores." } },
+      MORSE: { label: "Morse (riesgo de caídas)", grades: ["0–24", "25–44", "45 o más"], crit: {
+        "0–24": "Riesgo bajo.", "25–44": "Riesgo moderado.", "45 o más": "Riesgo alto." } },
+      BRADEN: { label: "Braden (riesgo de úlceras por presión)", grades: ["19–23", "15–18", "13–14", "10–12", "9 o menos"], crit: {
+        "19–23": "Sin riesgo.", "15–18": "Riesgo leve.", "13–14": "Riesgo moderado.", "10–12": "Riesgo alto.", "9 o menos": "Riesgo muy alto." } },
+      FEARON: { label: "Caquexia (Fearon 2011)", grades: ["Precaquexia", "Caquexia", "Caquexia refractaria"], crit: {
+        "Precaquexia": "Pérdida de peso de 5 % o menos con anorexia y cambios metabólicos.",
+        "Caquexia": "Pérdida de peso mayor de 5 % en 6 meses, o IMC menor de 20 con pérdida mayor de 2 %, o sarcopenia con pérdida mayor de 2 %; a menudo ingesta reducida e inflamación sistémica.",
+        "Caquexia refractaria": "Cáncer procatabólico que no responde; ECOG 3–4 y supervivencia esperada menor de 3 meses." } },
+      FRANKEL: { label: "Frankel (función medular)", grades: ["A", "B", "C", "D", "E"], crit: {
+        "A": "Completa: sin función motora ni sensitiva bajo la lesión.", "B": "Solo sensitiva: alguna sensibilidad, sin función motora.", "C": "Motora no útil: alguna función motora sin uso práctico.", "D": "Motora útil: función motora útil bajo la lesión.", "E": "Recuperación: función motora y sensitiva normales; puede haber reflejos anormales." } },
+      MRC: { label: "MRC (fuerza muscular)", grades: ["0", "1", "2", "3", "4", "5"], crit: {
+        "0": "Sin contracción.", "1": "Contracción visible o palpable sin movimiento.", "2": "Movimiento activo sin gravedad.", "3": "Movimiento activo contra la gravedad.", "4": "Movimiento contra gravedad y algo de resistencia.", "5": "Fuerza normal." } },
+      FOIS: { label: "FOIS (ingesta oral)", grades: ["1", "2", "3", "4", "5", "6", "7"], crit: {
+        "1": "Nada por boca.", "2": "Dependiente de sonda; mínimos intentos de comida o líquido.", "3": "Dependiente de sonda con ingesta oral constante de un alimento o líquido.", "4": "Dieta oral total de una sola consistencia.", "5": "Dieta oral total de varias consistencias con preparación especial.", "6": "Dieta oral total sin preparación especial, evitando algunos alimentos o líquidos.", "7": "Dieta oral total sin restricciones." } },
+      NYHA: { label: "NYHA (insuficiencia cardíaca)", grades: ["I", "II", "III", "IV"], crit: {
+        "I": "Sin limitación de la actividad física.", "II": "Limitación leve: la actividad ordinaria causa síntomas.", "III": "Limitación marcada: actividad menor que la ordinaria causa síntomas.", "IV": "Síntomas en reposo; cualquier actividad los empeora." } },
+      EHRA: { label: "EHRA (síntomas de fibrilación auricular)", grades: ["1", "2a", "2b", "3", "4"], crit: {
+        "1": "Sin síntomas.", "2a": "Síntomas leves; actividad diaria normal; no le preocupan.", "2b": "Síntomas moderados; actividad normal, pero le preocupan.", "3": "Síntomas severos; la actividad diaria está afectada.", "4": "Incapacitante; suspende la actividad diaria." } },
+      ESH: { label: "Grado de hipertensión (ESC/ESH 2018)", grades: ["Normal alta", "Grado 1", "Grado 2", "Grado 3"], crit: {
+        "Normal alta": "PAS 130–139 o PAD 85–89 mmHg.", "Grado 1": "PAS 140–159 o PAD 90–99 mmHg.", "Grado 2": "PAS 160–179 o PAD 100–109 mmHg.", "Grado 3": "PAS 180 o más o PAD 110 o más mmHg." } },
+      QSOFA: { label: "qSOFA", grades: ["0", "1", "2", "3"], crit: {
+        "0": "Ningún criterio (FR 22 o más, alteración mental, PAS 100 o menos).", "1": "1 criterio.", "2": "2 criterios: alto riesgo de mala evolución; buscar disfunción orgánica.", "3": "3 criterios: alto riesgo de mala evolución." } },
+      CURB65: { label: "CURB-65 (neumonía)", grades: ["0–1", "2", "3–5"], crit: {
+        "0–1": "Gravedad baja (confusión, urea mayor de 7 mmol/L, FR 30 o más, PAS menor de 90 o PAD 60 o menos, edad 65 o más: 1 punto cada uno).", "2": "Gravedad moderada.", "3–5": "Gravedad alta." } },
+      MASCC: { label: "MASCC (neutropenia febril)", grades: ["21 o más", "Menos de 21"], crit: {
+        "21 o más": "Bajo riesgo de complicaciones.", "Menos de 21": "Alto riesgo de complicaciones." } },
+      POSS: { label: "POSS (sedación por opioides)", grades: ["S", "1", "2", "3", "4"], crit: {
+        "S": "Dormido, despierta con facilidad.", "1": "Despierto y alerta.", "2": "Somnolencia leve, despierta con facilidad.", "3": "Somnolencia frecuente; se duerme hablando. Reducir dosis.", "4": "Estímulo físico mínimo o nulo para despertar. Suspender opioide; considerar naloxona." } },
+      COWS: { label: "COWS (abstinencia a opioides)", grades: ["5–12", "13–24", "25–36", "Más de 36"], crit: {
+        "5–12": "Leve.", "13–24": "Moderada.", "25–36": "Moderadamente severa.", "Más de 36": "Severa." } },
+      ICIQ: { label: "ICIQ-SF (incontinencia urinaria)", grades: ["1–5", "6–12", "13–18", "19–21"], crit: {
+        "1–5": "Leve.", "6–12": "Moderada.", "13–18": "Severa.", "19–21": "Muy severa." } },
+      IIEF5: { label: "IIEF-5 (disfunción eréctil)", grades: ["22–25", "17–21", "12–16", "8–11", "5–7"], crit: {
+        "22–25": "Sin disfunción.", "17–21": "Leve.", "12–16": "Leve a moderada.", "8–11": "Moderada.", "5–7": "Severa." } },
+      GOLIGHER: { label: "Goligher (hemorroides)", grades: ["I", "II", "III", "IV"], crit: {
+        "I": "Sangran, sin prolapso.", "II": "Prolapsan y reducen solas.", "III": "Prolapsan y requieren reducción manual.", "IV": "Prolapso permanente, irreductible." } },
+      VIP: { label: "VIP (flebitis)", grades: ["0", "1", "2", "3", "4", "5"], crit: {
+        "0": "Sitio sano.", "1": "Dolor leve o eritema leve cerca del sitio: observar.", "2": "Dos de: dolor, eritema, edema: retirar la cánula.", "3": "Dolor, eritema e induración en el trayecto: retirar y tratar.", "4": "Lo anterior con cordón venoso palpable: retirar y tratar.", "5": "Lo anterior con fiebre: tromboflebitis; retirar y tratar." } },
+      MIRELS: { label: "Mirels (riesgo de fractura)", grades: ["7 o menos", "8", "9 o más"], crit: {
+        "7 o menos": "Riesgo bajo (4 %): radioterapia y vigilancia.", "8": "Riesgo intermedio (15 %): juicio clínico.", "9 o más": "Riesgo alto (33 % o más): considerar fijación profiláctica." } },
+      SUIZA: { label: "Hipotermia (estadios suizos)", grades: ["I", "II", "III", "IV"], crit: {
+        "I": "Consciente, tiritando (32–35 °C).", "II": "Conciencia alterada, sin tiritar (28–32 °C).", "III": "Inconsciente (24–28 °C).", "IV": "Sin signos vitales (menos de 24 °C)." } }
+    });
+    const add = (k, refs) => { const t = TEMPLATES[k]; if (t) t.biblio = (t.biblio || []).concat(refs.filter(r => !(t.biblio || []).includes(r))); };
+    const set = (k, key, ref, extra) => {
+      const t = TEMPLATES[k]; if (!t) return;
+      if (extra) t.extraScales = Array.from(new Set((t.extraScales || []).concat([key])));
+      else { if (t.scale === "NONE") t.scale = key; else t.extraScales = Array.from(new Set((t.extraScales || []).concat([key]))); }
+      add(k, [ref]);
+    };
+    [["Secreciones respiratorias terminales", "BACK", R.back], ["Estertores en fase terminal", "BACK", R.back], ["Agonía con secreciones", "BACK", R.back],
+     ["Sialorrea", "DSFS", R.dsfs], ["Insomnio", "ISI", R.isi], ["Depresión", "PHQ9", R.phq9], ["Alteración cognitiva y de memoria", "PFEIFFER", R.pfeiffer],
+     ["Caídas y alteración de la marcha", "MORSE", R.morse], ["Inmovilidad y riesgo de úlceras por presión", "BRADEN", R.braden], ["Anorexia y caquexia", "FEARON", R.fearon],
+     ["Compresión medular", "FRANKEL", R.frankel], ["Síndrome de cauda equina", "FRANKEL", R.frankel], ["Debilidad o parálisis progresiva", "MRC", R.mrc], ["Debilidad y miopatía", "MRC", R.mrc],
+     ["Disfagia y odinofagia", "FOIS", R.fois], ["Insuficiencia cardíaca", "NYHA", R.nyha], ["Arritmias", "EHRA", R.ehra], ["Hipertensión arterial", "ESH", R.esh],
+     ["Sepsis", "QSOFA", R.qsofa], ["Neumonía y broncoaspiración", "CURB65", R.curb], ["Fiebre con sospecha de infección", "MASCC", R.mascc],
+     ["Toxicidad por opioides", "POSS", R.poss], ["Síndrome de abstinencia a opioides y benzodiacepinas", "COWS", R.cows], ["Incontinencia urinaria", "ICIQ", R.iciq],
+     ["Disfunción sexual", "IIEF5", R.iief5], ["Hemorroides", "GOLIGHER", R.goligher], ["Hemorragia anal y hemorroidal", "GOLIGHER", R.goligher], ["Flebitis", "VIP", R.vip],
+     ["Fractura patológica", "MIRELS", R.mirels], ["Hipotermia", "SUIZA", R.swiss]
+    ].forEach(a => set(a[0], a[1], a[2], a[3]));
+    // Sed: síntoma subjetivo; se registra con EVA
+    if (TEMPLATES["Deshidratación y sed"] && TEMPLATES["Deshidratación y sed"].scale === "NONE") TEMPLATES["Deshidratación y sed"].scale = "EVA";
+  })();
+
   function evaCriterion(n) {
     n = Number(n);
     if (n === 0) return "Sin dolor";
@@ -3512,9 +3619,21 @@ byGrade: {
     $("fCtcaeNote").hidden = !noC;
     $("fChemoRow").hidden = noC || alwaysC;
     if (noC || alwaysC) $("fChemo").checked = false;
+    updateScaleVisibility();
     const a = ALERTS[currentTermName()];
     $("fAlert").hidden = !a;
     $("fAlert").textContent = a || "";
+  }
+  // Síntoma sin escala propia: sin CTCAE se oculta toda la sección; con CTCAE solo se ofrece la casilla.
+  function updateScaleVisibility() {
+    const t = templateForForm();
+    const none = !!(t && t.scale === "NONE" && !(t.extraScales || []).some(k => k !== "NONE") && !t.ctcaeAlways);
+    const hasC = !!(t && t.ctcae) && ctcaeAllowed();
+    const fs = $("fsScale");
+    fs.classList.toggle("no-scale", none && !hasC);
+    const only = none && hasC && !$("fChemo").checked;
+    fs.classList.toggle("only-chemo", only);
+    $("fOnlyChemoNote").hidden = !only;
   }
   function defaultScaleKey() {
     const t = templateForForm();
@@ -3531,6 +3650,7 @@ byGrade: {
     $("fScale").innerHTML = scaleOptions();
     $("fScale").value = defaultScaleKey();
     onScaleChange();
+    updateScaleVisibility();
   }
   function onScaleChange() {
     const key = $("fScale").value;

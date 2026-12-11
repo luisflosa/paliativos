@@ -4226,6 +4226,225 @@ byGrade: {
     ["Espasticidad", "Calambres musculares", "Espasmo muscular agudo"].forEach(k => addB(k, [BEERS]));
     addB("Abstinencia de baclofeno intratecal", ["Ficha técnica (SmPC) Lioresal (baclofeno). medicines.org.uk.", "Scottish Palliative Care Guidelines. Seizures. rightdecisions.scot.nhs.uk."]);
   })();
+  // ---------- Dosis antes sin fuente (11 dic) ----------
+  (function () {
+    const T = TEMPLATES;
+    const addB = (k, refs) => { const t = T[k]; if (!t) return; t.biblio = t.biblio || []; refs.forEach(r => { if (!t.biblio.includes(r)) t.biblio.push(r); }); };
+    const setD = (k, tier, i, o) => { const d = T[k] && T[k].tx && T[k].tx[tier] && T[k].tx[tier][i]; if (d) Object.assign(d, o); };
+    const rep = (k, f, a, b) => { if (T[k] && typeof T[k][f] === "string") T[k][f] = T[k][f].split(a).join(b); };
+    // Potasio IV
+    setD("Alteraciones del potasio", "second", 0, { max: T["Alteraciones del potasio"].tx.second[0].max.replace("Ritmo IV: seguir el protocolo local.", "Ritmo IV: no más de 20 mmol/h; en hipopotasemia grave (menos de 2 mmol/L) hasta 40 mmol/h por vía central con ECG continuo. Máximo IV: 2 a 3 mmol/kg/día.") });
+    rep("Alteraciones del potasio", "special", "Reposición IV: usar protocolo local.", "Reposición IV: calcular mmol = peso (kg) × 0,4 × (4,5 − potasio actual); no más de 20 mmol/h por vía periférica; en hipopotasemia grave, hasta 40 mmol/h por vía central con ECG continuo y potasio frecuente; máximo 2 a 3 mmol/kg/día; asegurar diuresis.");
+    addB("Alteraciones del potasio", ["Ficha técnica (SmPC) Potassium Chloride 2.98% w/v and Sodium Chloride 0.9% w/v Solution for Infusion (B. Braun). electronic medicines compendium (eMC), medicines.org.uk, producto 102019."]);
+    // Magnesio oral
+    rep("Hipomagnesemia", "special", "Magnesio oral: sin dosis establecida.", "Magnesio oral (aspartato de magnesio): 10 a 20 mmol al día; no usar con TFG menor de 30 mL/min.");
+    T["Hipomagnesemia"].tx.second = (T["Hipomagnesemia"].tx.second || []).concat([{ name: "Aspartato de magnesio VO (hipomagnesemia)", std: "10 a 20 mmol de magnesio al día (243 a 486 mg; 1 a 2 sobres disueltos en agua)", maint: "Según magnesio en sangre.", max: "20 mmol (486 mg) al día", maxDays: "Hasta normalizar; medir magnesio.", contra: "TFG menor de 30 mL/min; bradicardia o trastornos de la conducción cardíaca." }]);
+    addB("Hipomagnesemia", ["Ficha técnica (SmPC) Magnaspartate 243 mg powder for oral solution (aspartato de magnesio). electronic medicines compendium (eMC), medicines.org.uk, producto 1889."]);
+    // Cinarizina: indicación aprobada en España para trastornos del equilibrio
+    const vt = T["Vértigo y mareo"];
+    if (vt && vt.tx && vt.tx.off) {
+      vt.tx.off = vt.tx.off.filter(d => !/^Cinarizina/.test(d.name));
+      if (!vt.tx.off.length) delete vt.tx.off;
+      vt.tx.third = (vt.tx.third || []).concat([{ name: "Cinarizina (vértigo)", std: "75 mg VO una vez al día, después de comer", maint: "75 mg una vez al día.", max: "225 mg al día", maxDays: "En general no más de 4 semanas; el médico puede prolongarlo.", contra: "Hipersensibilidad a cinarizina; enfermedad de Parkinson o síntomas extrapiramidales; fase aguda de ictus." }]);
+    }
+    rep("Vértigo y mareo", "special", "• Cinarizina: indicación aprobada solo para mareo del viajero.", "• Cinarizina: aprobada para trastornos del equilibrio de origen central o periférico; puede dar somnolencia; precaución en glaucoma de ángulo cerrado e hipertrofia prostática.");
+    addB("Vértigo y mareo", ["Ficha técnica Stugeron 75 mg cápsulas duras (cinarizina). CIMA, Agencia Española de Medicamentos y Productos Sanitarios (AEMPS), n.º de registro 53025."]);
+    // Tamsulosina antes de retirar la sonda
+    setD("Retención urinaria", "first", 0, { maxDays: "Sin límite; iniciar 1 a 3 días antes de retirar la sonda (pauta de la mayoría de los ensayos)." });
+    addB("Retención urinaria", ["Fisher E, Subramonian K, Omar MI. The role of alpha blockers prior to removal of urethral catheter for acute urinary retention in men. Cochrane Database Syst Rev. 2014;(6):CD006744."]);
+    // Profilaxis secundaria de PBE
+    rep("Peritonitis bacteriana", "special", "• Profilaxis secundaria tras un episodio: seguir hepatología o protocolo local.", "• Profilaxis secundaria tras un episodio: norfloxacino 400 mg al día, ciprofloxacino 500 mg al día o trimetoprim-sulfametoxazol 1 tableta forte (160/800 mg) al día, de forma continua; suspender si desaparece la ascitis.");
+    T["Peritonitis bacteriana"].tx.third = (T["Peritonitis bacteriana"].tx.third || []).concat([{ name: "Ciprofloxacino (profilaxis secundaria de PBE)", std: "500 mg VO una vez al día, después del primer episodio", maint: "500 mg al día de forma continua.", max: "500 mg al día", maxDays: "Mientras persista la ascitis; suspender si desaparece.", contra: "Hipersensibilidad a quinolonas; antecedente de tendinopatía por quinolonas." }]);
+    addB("Peritonitis bacteriana", ["Biggins SW, Angeli P, Garcia-Tsao G, et al. Diagnosis, evaluation, and management of ascites, spontaneous bacterial peritonitis and hepatorenal syndrome: 2021 practice guidance by the AASLD. Hepatology. 2021;74(2):1014–1048.", "European Association for the Study of the Liver. EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis. J Hepatol. 2018;69(2):406–460.", "AASLD Liver Fellow Network. Antibiotics for SBP prophylaxis: why or why not? aasld.org."]);
+    // Empiema: duración
+    setD("Empiema", "first", 0, { maxDays: "En general 2 a 6 semanas según drenaje y respuesta; en pacientes estables, 2 a 3 semanas no fueron inferiores a 4 a 6 semanas." });
+    rep("Empiema", "special", "duración larga, según drenaje y respuesta (duración exacta no establecida).", "en general 2 a 6 semanas según drenaje y respuesta; en pacientes estables y bien drenados, 2 a 3 semanas no fueron inferiores a 4 a 6 semanas.");
+    addB("Empiema", ["Hassan M, Gad-Allah M, El-Shaarawy B, et al. The short versus long antibiotic course for pleural infection management (SLAP) trial. ERJ Open Res. 2023;9(2):00635-2022."]);
+    // Bencidamina y lidocaína oral
+    const benz = { std: "15 mL en enjuague o gárgaras cada 1,5 a 3 h según dolor; sin diluir (diluir con agua si arde)", maint: "Cada 1,5 a 3 h según necesidad.", max: "15 mL cada 1,5 h", maxDays: "No más de 7 días seguidos sin supervisión médica." };
+    setD("Mucositis y candidiasis oral", "first", 1, benz);
+    setD("Dolor dental u oral", "first", 1, benz);
+    const BENZ_REF = "Ficha técnica (SmPC) Difflam 0.15% w/v Oral Rinse (bencidamina). electronic medicines compendium (eMC), medicines.org.uk, producto 102500.";
+    addB("Mucositis y candidiasis oral", [BENZ_REF]); addB("Dolor dental u oral", [BENZ_REF]);
+    setD("Mucositis y candidiasis oral", "off", 0, { name: "Lidocaína 5 % pomada tópica oral", std: "Capa fina sobre la lesión, hasta 3 a 4 veces al día; esperar 3 a 5 minutos", maint: "Según necesidad, hasta 4 veces al día.", max: "5 g por aplicación (250 mg de lidocaína); 17 a 20 g en 24 h", maxDays: "Uso corto según necesidad.", contra: "Pérdida del reflejo de deglución. No comer ni beber en la hora siguiente (riesgo de aspiración, mordeduras y quemaduras)." });
+    addB("Mucositis y candidiasis oral", ["Información de producto Xylocaine 5 % ointment (lidocaína). Australian Commission on Safety and Quality in Health Care, Medicine Finder."]);
+    // Abstinencia de baclofeno intratecal
+    setD("Abstinencia de baclofeno intratecal", "first", 0, { std: "Solo si no se puede restablecer la vía intratecal: VO o por sonda, sin dosis estándar para la abstinencia; titular según la ficha", maint: "Puente hasta restablecer la bomba (tratamiento definitivo, a la misma dosis previa).", max: "VO: máximo 100 mg/día." });
+    const ab = T["Abstinencia de baclofeno intratecal"];
+    if (ab && ab.tx) {
+      ab.tx.second = (ab.tx.second || []).concat([{ name: "Diazepam (abstinencia de baclofeno intratecal)", std: "2 a 10 mg IV o 5 a 15 mg VO cada 6 h", maint: "Titular hasta relajación muscular, temperatura y presión normales y sin convulsiones.", max: "Sin dosis inicial estándar; titular por respuesta y sedación.", maxDays: "Hasta restablecer el baclofeno intratecal.", contra: "Insuficiencia respiratoria grave no ventilada; miastenia grave." }]);
+      ab.tx.off = (ab.tx.off || []).concat([{ name: "Ciproheptadina (abstinencia de baclofeno intratecal)", std: "4 a 8 mg VO o por sonda cada 6 h", maint: "4 a 8 mg cada 6 h.", max: "0,5 mg/kg/día", maxDays: "Hasta restablecer el baclofeno intratecal.", contra: "Glaucoma de ángulo cerrado; retención urinaria.", off: true }]);
+    }
+    addB("Abstinencia de baclofeno intratecal", ["Romito JW, Turner ER, Rosener JA, et al. Baclofen therapeutics, toxicity, and withdrawal: a narrative review. SAGE Open Med. 2021;9:20503121211022197."]);
+  })();
+
+  // ---------- Remisiones entre fichas como enlaces (11 dic) ----------
+  (function () {
+    const TOX_LIST = "Náusea y vómito por quimioterapia, Mucositis y candidiasis oral, Neuropatía por quimioterapia, Diarrea o Astenia";
+    const INF_LIST = "Infección urinaria, Neumonía y broncoaspiración, Celulitis e infección de heridas, Peritonitis bacteriana, Empiema, Infección de acceso venoso o Clostridioides difficile";
+    const FIX = [
+      ["ver Dolor neuropático", "ver Dolor › Neuropático › Parestesias"],
+      ["ver Dolor óseo", "ver Dolor › Óseo"],
+      ["bloqueo nervioso (ver Dolor por tipo)", "bloqueo nervioso (ver el intervencionismo de Dolor › Somático, Dolor › Visceral, Dolor › Óseo o Dolor › Neuropático › Parestesias)"],
+      ["ver dosis máximas en los bloqueos (Dolor por tipo)", "ver dosis máximas en los bloqueos de Dolor › Somático, Dolor › Visceral, Dolor › Óseo o Dolor › Neuropático › Parestesias"],
+      ["(ver Saciedad temprana)", "(ver Saciedad temprana, dispepsia y reflujo)"],
+      ["(ver Tromboembolismo)", "(ver Tromboembolismo y anticoagulación)"],
+      ["Ver el registro de ictericia;", "Ver Ictericia;"],
+      ["Drenaje biliar (ver ictericia)", "Drenaje biliar (ver Ictericia)"],
+      ["Si hay convulsiones, ver su registro.", "Si hay convulsiones, ver Convulsiones."],
+      ["Ver el grado en el registro de cada síntoma.", "Ver el grado en " + TOX_LIST + "."],
+      ["Ver el tratamiento en la ficha de cada síntoma.", "Ver el tratamiento en " + TOX_LIST + "."],
+      ["(ver el registro de intervencionismo)", "(ver intervencionismo)"],
+      ["(ver registro de estridor)", "(ver Estridor y obstrucción de vía aérea superior)"],
+      ["Control de secreciones (ver su registro)", "Control de secreciones (ver Secreciones respiratorias terminales)"],
+      ["tratarla como disnea (ver registro de disnea)", "tratarla como disnea (ver Disnea)"],
+      ["secreciones respiratorias terminales (ver ese registro)", "secreciones respiratorias terminales (ver Secreciones respiratorias terminales)"],
+      ["Descartar convulsión (ver su registro)", "Descartar convulsión (ver Convulsiones)"],
+      ["hipertensión endocraneana (ver ese registro)", "hipertensión endocraneana (ver Hipertensión endocraneana)"],
+      ["Descartar delirium (ver su registro)", "Descartar delirium (ver Delirium y agitación)"],
+      ["ansiedad o depresión tratables (ver esos registros)", "ansiedad o depresión tratables (ver Ansiedad y Depresión)"],
+      ["Para arritmias, ver su registro.", "Para arritmias, ver Arritmias."],
+      ["Si hay insuficiencia cardíaca, ver su registro.", "Si hay insuficiencia cardíaca, ver Insuficiencia cardíaca."],
+      ["signos de taponamiento (ver su registro)", "signos de taponamiento (ver Taponamiento cardíaco)"],
+      ["dolor de espalda o debilidad (ver su registro)", "dolor de espalda o debilidad (ver Compresión medular)"],
+      ["Buscar infección urinaria (ver su registro)", "Buscar infección urinaria (ver Infección urinaria)"],
+      ["ver el registro de cada infección.", "ver " + INF_LIST + "."],
+      ["compresión medular o fractura: ver sus registros.", "compresión medular o fractura: ver Compresión medular y Fractura patológica."],
+      ["Hipertensión endocraneana: ver su registro.", "Hipertensión endocraneana: ver Hipertensión endocraneana."]
+    ];
+    const fix = s => { FIX.forEach(([a, b]) => { s = s.split(a).join(b); }); return s; };
+    const walk = o => {
+      if (Array.isArray(o)) { o.forEach((v, i) => { if (typeof v === "string") o[i] = fix(v); else walk(v); }); return; }
+      if (o && typeof o === "object") Object.keys(o).forEach(k => {
+        if (k === "biblio") return;
+        if (typeof o[k] === "string") o[k] = fix(o[k]); else walk(o[k]);
+      });
+    };
+    walk(TEMPLATES); walk(PROC); walk(PROC_META);
+
+    // Destinos: fichas del catálogo, tipos de dolor y herramientas.
+    const TARGET = {};
+    CATALOG.forEach(c => {
+      if (c.n === PAIN_NAME) {
+        c.items.forEach(it => {
+          if (typeof it === "string") TARGET["Dolor › " + it] = { pain: it };
+          else it.items.forEach(x => { TARGET["Dolor › " + it.sub + " › " + x] = { pain: it.sub + " › " + x }; if (!TARGET["Dolor › " + x]) TARGET["Dolor › " + x] = { pain: it.sub + " › " + x }; });
+        });
+        return;
+      }
+      c.items.forEach(it => { if (typeof it === "string" && TEMPLATES[it] && !TARGET[it]) TARGET[it] = { gid: catalogId(c.n), term: it }; });
+    });
+    const TOOLS = [
+      ["la calculadora de opioides", { tool: "opio" }], ["calculadora de opioides", { tool: "opio" }], ["la calculadora renal", { tool: "renal" }],
+      ["herramienta de ajuste renal y hepático", { tool: "renal" }], ["la calculadora", { tool: "opio" }],
+      ["intervencionismo", { tool: "interv" }], ["procedimientos", { tool: "interv" }]
+    ];
+    const KEYS = Object.keys(TARGET).map(k => [k, TARGET[k]]).concat(TOOLS).sort((a, b) => b[0].length - a[0].length);
+    const isL = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+    const SEG = /\b[Vv]er\s[^.;)\n]*/g;
+    function findLinks(text) {
+      const out = [];
+      let m; SEG.lastIndex = 0;
+      while ((m = SEG.exec(text))) {
+        const seg = m[0], base = m.index;
+        let i = 0;
+        while (i < seg.length) {
+          let hit = null;
+          if (!isL(seg[i - 1])) for (const [k, t] of KEYS) {
+            if (seg.startsWith(k, i) && !isL(seg[i + k.length])) { hit = [k, t]; break; }
+          }
+          if (hit) { out.push({ at: base + i, len: hit[0].length, t: hit[1] }); i += hit[0].length; } else i++;
+        }
+      }
+      return out;
+    }
+    const AREAS = ["fCriterionTxt", "fNonPharmTxt", "fSpecialTxt", "fIntervTxt", "tiers", "fProcs", "critWrap", "fsScale"];
+    const SKIP = /^(A|BUTTON|SELECT|OPTION|TEXTAREA|INPUT|SCRIPT|STYLE)$/;
+    function linkify(root) {
+      if (!root) return;
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        let p = n.parentElement, bad = false;
+        while (p && p !== root) { if (SKIP.test(p.tagName)) { bad = true; break; } p = p.parentElement; }
+        if (!bad && /[Vv]er\s/.test(n.nodeValue)) nodes.push(n);
+      }
+      nodes.forEach(n => {
+        const s = n.nodeValue, links = findLinks(s);
+        if (!links.length) return;
+        const f = document.createDocumentFragment();
+        let pos = 0;
+        links.forEach(l => {
+          if (l.at > pos) f.appendChild(document.createTextNode(s.slice(pos, l.at)));
+          const a = document.createElement("a");
+          a.href = "#"; a.className = "xref"; a.textContent = s.substr(l.at, l.len);
+          a.dataset.xref = JSON.stringify(l.t);
+          f.appendChild(a); pos = l.at + l.len;
+        });
+        if (pos < s.length) f.appendChild(document.createTextNode(s.slice(pos)));
+        n.parentNode.replaceChild(f, n);
+      });
+    }
+    let pending = false;
+    const run = () => { pending = false; AREAS.forEach(id => linkify(document.getElementById(id))); };
+    new MutationObserver(() => { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(run); } })
+      .observe(document.querySelector("main") || document.body, { childList: true, subtree: true, characterData: true });
+
+    // Navegación con regreso.
+    const hist = [];
+    const st = document.createElement("style");
+    st.textContent = "a.xref{color:var(--accent);text-decoration:underline;text-underline-offset:2px}" +
+      "#xrefBack{position:sticky;top:6px;z-index:5;display:block;width:100%;margin:0 0 8px;text-align:left;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.12)}";
+    document.head.appendChild(st);
+    function snapshot() {
+      const g = $("fGroup").value;
+      return { gid: g, term: g === PAIN_ID ? "" : $("fTerm").value, pain: g === PAIN_ID ? $("fPain").value : "", y: window.scrollY,
+        label: g === PAIN_ID ? "Dolor › " + $("fPain").value : $("fTerm").value };
+    }
+    function go(t) {
+      if (t.pain !== undefined && t.pain) {
+        $("fGroup").value = PAIN_ID; $("fGroup").dispatchEvent(new Event("change", { bubbles: true }));
+        const b = [...document.querySelectorAll("#fPainTree [data-pain]")].find(x => x.dataset.pain === t.pain);
+        if (b) b.click();
+      } else {
+        $("fGroup").value = t.gid; $("fGroup").dispatchEvent(new Event("change", { bubbles: true }));
+        $("fTerm").value = t.term; $("fTerm").dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+    function backBtn() {
+      let b = document.getElementById("xrefBack");
+      if (!hist.length) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement("button"); b.type = "button"; b.id = "xrefBack"; b.className = "ghost small";
+        const fs = $("fGroup").closest("fieldset"); fs.parentNode.insertBefore(b, fs);
+        b.onclick = () => { const s = hist.pop(); go(s); backBtn(); setTimeout(() => window.scrollTo(0, s.y || 0), 0); };
+      }
+      b.textContent = "‹ Volver a " + hist[hist.length - 1].label;
+    }
+    const OPIO_URL = RENAL_URL.replace(/renal\.html$/, "opioides.html");
+    document.addEventListener("click", e => {
+      const a = e.target.closest("a.xref");
+      if (!a) return;
+      e.preventDefault();
+      const t = JSON.parse(a.dataset.xref);
+      if (t.tool === "renal") { openRenal(); return; }
+      if (t.tool === "opio") {
+        renalScrollY = window.scrollY;
+        $("renalFrame").src = OPIO_URL; $("renalNewTab").href = OPIO_URL;
+        $("renalOv").hidden = false; document.body.style.overflow = "hidden";
+        return;
+      }
+      if (t.tool === "interv") { const el = $("fsInterv"); if (el && !el.hidden) el.scrollIntoView({ behavior: "smooth" }); return; }
+      hist.push(snapshot());
+      go(t); backBtn();
+      const fs = $("fGroup").closest("fieldset");
+      setTimeout(() => window.scrollTo(0, Math.max(0, fs.getBoundingClientRect().top + window.scrollY - 70)), 0);
+    });
+    // Si el usuario cambia de síntoma a mano, se borra el historial de regreso.
+    ["fGroup", "fTerm"].forEach(id => $(id).addEventListener("change", e => { if (e.isTrusted) { hist.length = 0; backBtn(); } }));
+    $("fPainTree").addEventListener("click", e => { if (e.isTrusted && e.target.closest("[data-pain]")) { hist.length = 0; backBtn(); } });
+  })();
+
   function procService(p, meta) {
     if (meta.svc) return meta.svc;
     const m = String(p.ref || "").match(/^(?:Lo|La)\s+(?:indica y realiza|realiza|coloca|retira)\s+(.+?)(?:;|\s\(|\.$|$)/);

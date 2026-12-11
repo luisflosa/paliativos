@@ -186,6 +186,8 @@ details.imp summary{cursor:pointer;font-size:.84rem;color:var(--pri);font-weight
     <li>Curtin D, et al. Age Ageing 2021; 50: 465. doi: 10.1093/ageing/afaa159</li>
     <li>Twycross R, Wilcock A, Howard P (eds). Palliative Care Formulary, 5.ª ed. palliativedrugs.com 2014.</li>
     <li>Woosley RL, Heise CW, Gallo T, et al. QTdrugs List. CredibleMeds.org (revisión 12-dic-2023).</li>
+    <li>Fichas técnicas (SmPC) del electronic medicines compendium (eMC), medicines.org.uk; número de producto indicado en cada fármaco (consultadas el 11-dic-2026).</li>
+    <li>Somatostatina 3 mg: información para prescribir del fabricante (consultada el 11-dic-2026).</li>
   </ol>
   <p style="margin:8px 0 0">Herramienta de apoyo; no reemplaza el juicio clínico. Los porcentajes y las dosis calculadas son orientativos: titule según respuesta, edad y fragilidad.</p>
 </div>
@@ -1184,6 +1186,168 @@ DRUGS.forEach(d => {
 INTER.push(...INTER2);
 /* ===== Completar dosis hepáticas y renales (v1.1) ===== */
 /* t: texto (si cambia), p: % de la dosis habitual en Child-Pugh B, c: % en Child-Pugh C */
+/* ===== Fármacos del agrupador de síntomas (versión 2.0, 11 dic 2026). Fuente: fichas técnicas (SmPC) del eMC, ref. 12 ===== */
+const DRUGS_SINT = [
+{n:"Ácido tranexámico",f:"Antitrombóticos",t:[],src:"12",p:"500 mg tab; 100 mg/mL ampolla",
+ d:"VO: 1–1.5 g c/8–12 h (15–25 mg/kg). IV: 1 g c/8 h (10 mg/kg). CI: trombosis aguda, antecedente de convulsiones (eMC 14622, 3374, 1077).",m:"crcl",
+ r:[[60,"ok","Sin ajuste si la creatinina es < 120 µmol/L (1.35 mg/dL). La ficha ajusta por creatinina sérica, no por CrCl."],
+    [30,"ajuste","Creatinina 120–249 µmol/L (1.35–2.8 mg/dL): VO 15 mg/kg c/12 h; IV 10 mg/kg c/12 h (≈ 50–67 %). Creatinina 250–500 µmol/L: VO 15 mg/kg/día; IV 10 mg/kg c/24 h.",50],
+    [0,"evitar","Contraindicado en insuficiencia renal grave (acumulación). Si es inevitable por vía IV con creatinina > 500 µmol/L (5.7 mg/dL): 5 mg/kg c/24 h."]],
+ h:["ok","Sin ajuste en insuficiencia hepática."]},
+{n:"Aprepitant",f:"Antieméticos y procinéticos",t:[],src:"12",p:"80 y 125 mg cáps",d:"125 mg VO el día 1 y 80 mg los días 2 y 3 (con quimioterapia).",m:"crcl",
+ r:[[0,"ok","Sin ajuste, incluso en hemodiálisis (eMC 8227)."]],
+ h:["ajuste","Leve: sin ajuste. Moderada: datos limitados; grave: sin datos. Usar con precaución (eMC 8227)."]},
+{n:"Bisoprolol",f:"Cardiovascular",t:[],src:"12",p:"2.5, 5 y 10 mg tab",d:"Control de frecuencia: 1.25–2.5 mg/día; titular hasta 10 mg/día (máximo 20 mg/día).",m:"crcl",
+ r:[[20,"ok","Sin ajuste."],[0,"ajuste","CrCl < 20: no pasar de 10 mg una vez al día (50 % del máximo) (eMC 3090).",50]],
+ h:["ok","Sin ajuste; vigilar de cerca (eMC 3090)."]},
+{n:"Budesonida (oral)",f:"Corticosteroides",t:[],src:"12",p:"3 mg cáps de liberación controlada",d:"9 mg/día VO (colitis microscópica).",m:"crcl",
+ r:[[0,"ok","Sin ajuste en la ficha."]],
+ h:["ajuste","Mayor exposición sistémica en cirrosis: vigilar efectos sistémicos del corticoide (eMC 872)."]},
+{n:"Calcitonina",f:"Endocrino",t:[],src:"12",p:"100 UI/mL ampolla",d:"Hipercalcemia: 100 UI c/6–8 h SC o IM; máximo 400 UI c/6–8 h.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ok","Aclaramiento mucho menor en insuficiencia renal terminal; la ficha no da ajuste: vigilar respuesta y efectos adversos (eMC 12868)."]],
+ h:["ok","Sin cambios en tolerancia ni en dosis (eMC 12868)."]},
+{n:"Cefotaxima",f:"Antimicrobianos",t:[],src:"12",p:"1 g vial",d:"1–2 g c/8 h IV (PBE: 2 g c/8 h).",m:"tfg",
+ r:[[5,"ok","Sin ajuste: eliminación extrarrenal."],[0,"ajuste","TFG < 5: tras una carga de 1 g, reducir la dosis diaria a la mitad sin cambiar la frecuencia (50 %) (eMC 1508).",50]],
+ h:["ok","Sin ajuste (eMC 1508)."]},
+{n:"Cimetidina",f:"Gastrointestinal",t:[],src:"12",p:"200, 400 y 800 mg tab",d:"200–400 mg c/6–12 h VO (sudoración, prurito: 400 mg c/12 h).",m:"crcl",
+ r:[[50,"ok","Sin ajuste."],[30,"ajuste","CrCl 30–50: 200 mg c/6 h.",67],[15,"ajuste","CrCl 15–30: 200 mg c/8 h.",50],[0,"ajuste","CrCl 0–15: 200 mg c/12 h (eMC 100825).",33]],
+ h:["ok","Sin ajuste establecido en la ficha; inhibe CYP: revisar interacciones."]},
+{n:"Cinarizina",f:"Antihistamínicos",t:[],src:"12",p:"15 y 25 mg tab",d:"15–30 mg c/8 h VO.",m:"crcl",
+ r:[[0,"ajuste","Sin estudios: usar con cuidado en insuficiencia renal; sin dosis establecida (eMC 371)."]],
+ h:["ajuste","Sin estudios: usar con cuidado en insuficiencia hepática; sin dosis establecida (eMC 371)."]},
+{n:"Cloruro de potasio (oral)",f:"Suplementos",t:[],src:"12",p:"Tab efervescente; jarabe",d:"Según déficit: 24–72 mmol/día en dosis divididas.",m:"crcl",
+ r:[[30,"ajuste","Evitar dosis mayores que la necesidad; vigilar potasio (eMC 959)."],[0,"evitar","Contraindicado en insuficiencia renal grave con oliguria (eMC 959)."]],
+ h:["ok","Sin ajuste establecido."]},
+{n:"Dantroleno",f:"Relajantes musculares",t:[],src:"12",p:"25 y 100 mg cáps",d:"25 mg/día; titular hasta 50 mg c/8 h (máximo 400 mg/día por 2 meses).",m:"crcl",
+ r:[[0,"ok","Sin ajuste en la ficha."]],
+ h:["evitar","Contraindicado en trastornos hepáticos. Vigilar enzimas hepáticas antes y durante; suspender si se alteran; mayor riesgo con más de 300 mg/día (eMC 1098)."]},
+{n:"Darbepoetina alfa",f:"Otros",t:[],src:"12",p:"Jeringa prellenada",d:"Anemia por quimioterapia: 500 µg c/3 semanas o 2.25 µg/kg semanal SC.",m:"crcl",
+ r:[[0,"ok","Sin ajuste; precaución al escalar dosis en insuficiencia renal crónica (eMC 7993)."]],
+ h:["ajuste","Sin datos en hepatopatía: usar con precaución (eMC 7993)."]},
+{n:"Diltiazem",f:"Cardiovascular",t:[],src:"12",p:"60 mg tab",d:"60 mg c/8 h VO; tenesmo: ver ficha de síntoma.",m:"crcl",
+ r:[[30,"ok","Sin ajuste; vigilar función renal."],[0,"ajuste","Iniciar 60 mg c/12 h (≈ 67 %); no subir si FC < 50; vigilar función renal (eMC 1465).",67]],
+ h:["ajuste","Iniciar 60 mg c/12 h (≈ 67 %); medir FC y no subir si es < 50 (eMC 1465).",67]},
+{n:"Docusato",f:"Antidiarreicos y laxantes",t:["laxante"],src:"12",p:"100 mg cáps",d:"Hasta 500 mg/día VO en dosis divididas.",m:"crcl",
+ r:[[0,"ok","Sin ajuste establecido (la ficha no lo menciona)."]],h:["ok","Sin ajuste establecido (eMC 6218)."]},
+{n:"Enema de fosfato",f:"Antidiarreicos y laxantes",t:["laxante"],src:"12",p:"Enema rectal",d:"1 enema rectal; no repetir el mismo día.",m:"crcl",
+ r:[[60,"ok","Sin ajuste."],[30,"ajuste","Precaución: riesgo de hiperfosfatemia."],[0,"evitar","Contraindicado en insuficiencia renal clínicamente significativa (eMC 3772)."]],
+ h:["ok","Sin ajuste (eMC 3772)."]},
+{n:"Epoetina alfa",f:"Otros",t:[],src:"12",p:"Jeringa prellenada",d:"Anemia por quimioterapia: 450 UI/kg/semana SC (o 150 UI/kg 3 veces por semana).",m:"crcl",
+ r:[[0,"ok","Sin ajuste en la ficha."]],
+ h:["ajuste","Seguridad no establecida en disfunción hepática; precaución en insuficiencia hepática crónica (eMC 1193)."]},
+{n:"Eritromicina",f:"Antimicrobianos",t:["QT"],src:"12",p:"250 y 500 mg tab",d:"Gastroparesia: 125–250 mg c/8 h VO. Infección: 250–500 mg c/6 h.",m:"crcl",
+ r:[[0,"ok","Sin ajuste en la ficha; riesgo de QT."]],
+ h:["ajuste","Precaución: hepatitis colestásica descrita (eMC 404)."]},
+{n:"Fidaxomicina",f:"Antimicrobianos",t:[],src:"12",p:"200 mg tab",d:"200 mg c/12 h VO por 10 días.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ok","Sin ajuste; datos limitados en insuficiencia renal grave: precaución (eMC 12142)."]],
+ h:["ok","Sin ajuste; datos limitados en insuficiencia moderada a grave: precaución (eMC 12142)."]},
+{n:"Filgrastim",f:"Otros",t:[],src:"12",p:"30 y 48 MU jeringa",d:"5 µg/kg/día SC.",m:"crcl",
+ r:[[0,"ok","Sin ajuste, incluso en insuficiencia grave (eMC 6672)."]],h:["ok","Sin ajuste (eMC 6672)."]},
+{n:"Flucloxacilina",f:"Antimicrobianos",t:[],src:"12",p:"250 y 500 mg cáps; 1 g vial",d:"500 mg–1 g c/6 h VO; IV hasta 2 g c/6 h.",m:"crcl",
+ r:[[10,"ok","Sin ajuste."],[0,"ajuste","CrCl < 10: reducir dosis o alargar intervalo; máximo 1 g c/8–12 h (≈ 33–50 %) por riesgo de neurotoxicidad (eMC 12636).",50]],
+ h:["ajuste","Sin reducción de dosis; precaución con disfunción hepática. Contraindicada si hubo ictericia previa por flucloxacilina (eMC 12636)."]},
+{n:"Glucagón",f:"Antidiabéticos",t:[],src:"12",p:"1 mg vial",d:"Hipoglucemia: 1 mg IM o SC.",m:"crcl",
+ r:[[0,"ok","Puede usarse en insuficiencia renal (eMC 1289)."]],
+ h:["ajuste","Puede usarse, pero no actúa si el glucógeno hepático está agotado (ayuno prolongado, insuficiencia suprarrenal, hipoglucemia por alcohol): dar glucosa (eMC 1289)."]},
+{n:"Gluconato de calcio 10 %",f:"Suplementos",t:[],src:"12",p:"10 mL ampolla",d:"10 mL IV lento en 10 min; repetir según ECG o calcio.",m:"crcl",
+ r:[[60,"ok","Sin ajuste."],[0,"ajuste","Mayor riesgo de hipercalcemia; contraindicado el uso repetido o prolongado en insuficiencia renal (eMC 6264)."]],
+ h:["ok","Sin ajuste (eMC 6264)."]},
+{n:"Carboximaltosa férrica",f:"Suplementos",t:[],src:"12",p:"50 mg/mL vial",d:"Dosis total según Hb y peso; máximo 1000 mg por infusión y por semana.",m:"crcl",
+ r:[[15,"ok","Sin ajuste."],[0,"ajuste","Hemodiálisis: no pasar de 200 mg por día de dosis (eMC 5910)."]],
+ h:["ajuste","Solo tras valorar beneficio/riesgo; evitar si la sobrecarga de hierro es factor (porfiria cutánea tarda); vigilar ferritina (eMC 5910)."]},
+{n:"Infliximab",f:"Otros",t:[],src:"12",p:"100 mg vial",d:"irAE refractario: 5 mg/kg IV dosis única, repetir a las 2 semanas si es necesario.",m:"crcl",
+ r:[[0,"ok","No estudiado en insuficiencia renal: sin recomendación de dosis (eMC 3709)."]],
+ h:["ajuste","No estudiado en insuficiencia hepática. Suspender si aparece ictericia o ALT ≥ 5 veces el LSN (eMC 3709)."]},
+{n:"Megestrol",f:"Hormonas",t:[],src:"12",p:"160 mg tab; suspensión",d:"Anorexia: 160–800 mg/día VO.",m:"crcl",
+ r:[[30,"ok","Sin ajuste; excreción renal: vigilar función renal en ancianos."],[0,"ajuste","Excreción renal: mayor riesgo de toxicidad; usar la dosis mínima y vigilar (eMC 101579)."]],
+ h:["ajuste","Precaución en insuficiencia hepática grave (eMC 101579)."]},
+{n:"Melatonina",f:"Benzodiacepinas y fármacos Z",t:[],src:"12",p:"2 mg tab de liberación prolongada",d:"2 mg 1–2 h antes de dormir.",m:"crcl",
+ r:[[0,"ok","No estudiada en insuficiencia renal: usar con precaución (eMC 2809)."]],
+ h:["evitar","No recomendada: el aclaramiento cae y los niveles diurnos suben (eMC 2809)."]},
+{n:"Metilfenidato",f:"Otros",t:[],src:"12",p:"10 mg tab",d:"2.5–5 mg en la mañana y al mediodía; máximo habitual 20–30 mg/día.",m:"crcl",
+ r:[[0,"ajuste","Sin experiencia en insuficiencia renal: precaución; sin dosis establecida (eMC 15987)."]],
+ h:["ajuste","Sin experiencia en insuficiencia hepática: precaución; sin dosis establecida (eMC 15987)."]},
+{n:"Metilnaltrexona",f:"Antidiarreicos y laxantes",t:[],src:"12",p:"12 mg/0.6 mL vial",d:"8 mg (38–61 kg) o 12 mg (62–114 kg) SC en días alternos; fuera de ese peso, 0.15 mg/kg.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ajuste","CrCl < 30: 8 mg (62–114 kg) o la mitad de la dosis por kg (50 %). En diálisis: no recomendada (eMC 101703).",50]],
+ h:["ajuste","Leve a moderada: sin ajuste. Grave (Child-Pugh C): evitar, no recomendada (eMC 101703)."]},
+{n:"Metocarbamol",f:"Relajantes musculares",t:[],src:"12",p:"750 mg tab",d:"750 mg c/8 h a 1500 mg c/6 h VO.",m:"crcl",
+ r:[[0,"ajuste","Precaución en insuficiencia renal; la ficha no da dosis (eMC 440)."]],
+ h:["ajuste","Hepatopatía crónica: vida media prolongada; alargar el intervalo entre dosis (eMC 440)."]},
+{n:"Midodrina",f:"Cardiovascular",t:[],src:"12",p:"2.5 y 5 mg tab",d:"2.5 mg c/8 h VO (de día); titular hasta 10 mg c/8 h.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"evitar","Contraindicada en insuficiencia renal grave (CrCl < 30) y en enfermedad renal aguda (eMC 2268)."]],
+ h:["ajuste","No estudiada en insuficiencia hepática: precaución (eMC 2268)."]},
+{n:"Mirabegrón",f:"Otros",t:[],src:"12",p:"25 y 50 mg tab",d:"50 mg/día VO.",m:"tfg",
+ r:[[30,"ok","Sin ajuste: 50 mg/día. Con inhibidor potente de CYP3A: 25 mg/día."],[15,"ajuste","TFG 15–29: 25 mg/día (50 %); no usar con inhibidor potente de CYP3A.",50],[0,"evitar","Enfermedad renal terminal: no recomendado (eMC 7540)."]],
+ h:["ajuste","Leve: 50 mg/día. Moderada: 25 mg/día (50 %). Grave: evitar, no recomendado (eMC 7540).",50]},
+{n:"Modafinilo",f:"Otros",t:[],src:"12",p:"100 y 200 mg tab",d:"100–200 mg en la mañana.",m:"crcl",
+ r:[[0,"ajuste","Información insuficiente en insuficiencia renal: precaución (eMC 4319)."]],
+ h:["ajuste","Insuficiencia hepática grave: la mitad de la dosis (50 %) (eMC 4319).",50]},
+{n:"Naloxegol",f:"Antidiarreicos y laxantes",t:[],src:"12",p:"12.5 y 25 mg tab",d:"25 mg/día VO.",m:"crcl",
+ r:[[60,"ok","Sin ajuste: 25 mg/día."],[0,"ajuste","Moderada o grave: iniciar 12.5 mg/día (50 %); subir a 25 mg si se tolera (eMC 6892).",50]],
+ h:["ajuste","Leve a moderada: sin ajuste. Grave: evitar, no recomendado (eMC 6892)."]},
+{n:"Naltrexona",f:"Otros",t:[],src:"12",p:"50 mg tab",d:"Prurito: 12.5–50 mg/día VO.",m:"crcl",
+ r:[[30,"ajuste","Precaución en insuficiencia renal."],[0,"evitar","Contraindicada en insuficiencia renal grave (eMC 8968)."]],
+ h:["evitar","Contraindicada en hepatitis aguda o insuficiencia hepática; precaución y pruebas hepáticas antes y durante (eMC 8968)."]},
+{n:"Nifedipino",f:"Cardiovascular",t:[],src:"12",p:"10 y 20 mg tab LP",d:"Tenesmo o espasmo: 10–20 mg c/12 h VO (liberación prolongada).",m:"crcl",
+ r:[[0,"ok","Sin ajuste (eMC 655)."]],
+ h:["ajuste","Aclaramiento 48–72 % menor en Child-Pugh A–B: vigilar y reducir la dosis si hace falta; grave no estudiada (eMC 655)."]},
+{n:"Paroxetina",f:"Antidepresivos",t:["serotoninérgico"],src:"12",p:"20 mg tab",d:"10–20 mg/día VO; máximo 50 mg/día.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ajuste","CrCl < 30: niveles más altos; usar el extremo bajo del rango (eMC 537)."]],
+ h:["ajuste","Niveles más altos: usar el extremo bajo del rango (eMC 537)."]},
+{n:"Picosulfato de sodio",f:"Antidiarreicos y laxantes",t:["laxante"],src:"12",p:"5 mg/5 mL sol. oral",d:"5–10 mg en la noche VO.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ajuste","Si hay riesgo de deshidratación, suspender y reiniciar solo con supervisión médica (eMC 11634)."]],
+ h:["ok","Sin ajuste; considerar el contenido de etanol en hepatopatía (eMC 11634)."]},
+{n:"Pilocarpina (oral)",f:"Otros",t:[],src:"12",p:"5 mg tab",d:"5 mg c/8 h VO; hasta 30 mg/día.",m:"crcl",
+ r:[[0,"ok","Leve a moderada sin cambios farmacocinéticos; precaución en insuficiencia renal (eMC 1370)."]],
+ h:["sin","La sección de dosis de la ficha consultada no es legible: sin dato hepático verificado."]},
+{n:"Piperacilina con tazobactam",f:"Antimicrobianos",t:[],src:"12",p:"4 g/0.5 g vial",d:"4 g/0.5 g c/8 h IV (neutropenia febril: c/6 h).",m:"crcl",
+ r:[[40,"ok","Sin ajuste."],[20,"ajuste","CrCl 20–40: máximo 4 g/0.5 g c/8 h.",75],[0,"ajuste","CrCl < 20: máximo 4 g/0.5 g c/12 h (50 %) (eMC 6526).",50]],
+ h:["ok","Sin ajuste (eMC 6526)."]},
+{n:"Quinina",f:"Otros",t:["QT"],src:"12",p:"200 y 300 mg tab",d:"Calambres: 200–300 mg al acostarse.",m:"crcl",
+ r:[[30,"ok","Sin ajuste para la dosis nocturna; vigilar."],[0,"ajuste","Reducir la dosis o alargar el intervalo (eMC 14319)."]],
+ h:["ajuste","Reducir la dosis o alargar el intervalo (eMC 14319)."]},
+{n:"Rasburicasa",f:"Otros",t:[],src:"12",p:"1.5 mg vial",d:"0.2 mg/kg/día IV en 30 min, 5–7 días. CI: déficit de G6PD.",m:"crcl",
+ r:[[0,"ok","Sin ajuste (eMC 1316)."]],h:["ok","Sin ajuste (eMC 1316)."]},
+{n:"Rifampicina",f:"Antimicrobianos",t:[],src:"12",p:"150 y 300 mg cáps",d:"Prurito colestásico: 150–300 mg/día VO.",m:"crcl",
+ r:[[0,"ok","Sin ajuste hasta 600 mg/día (eMC 8789)."]],
+ h:["ajuste","No pasar de 8 mg/kg/día; dosis menores y pruebas hepáticas seriadas. Contraindicada con ictericia (eMC 8789)."]},
+{n:"Rifaximina",f:"Antimicrobianos",t:[],src:"12",p:"550 mg tab",d:"550 mg c/12 h VO.",m:"crcl",
+ r:[[0,"ok","Sin datos clínicos; no se espera ajuste: precaución (eMC 2976)."]],
+ h:["ok","Sin ajuste (acción local); precaución en Child-Pugh C o MELD > 25 (eMC 2976)."]},
+{n:"Sildenafil",f:"Otros",t:[],src:"12",p:"25, 50 y 100 mg tab",d:"50 mg 1 h antes de la relación; máximo 100 mg/día.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ajuste","CrCl < 30: iniciar 25 mg (50 %) y subir según respuesta (eMC 1072).",50]],
+ h:["ajuste","Iniciar 25 mg (50 %). Grave: contraindicado (eMC 1072).",50]},
+{n:"Somatostatina",f:"Gastrointestinal",t:[],src:"13",p:"3 mg vial",d:"250 µg IV en bolo y luego 250 µg/h; mantener 48–72 h tras parar el sangrado.",m:"crcl",
+ r:[[0,"ok","Sin ajuste descrito; vida media algo mayor en insuficiencia renal crónica."]],
+ h:["ok","Sin ajuste descrito; metabolismo hepático rápido."]},
+{n:"Sucralfato",f:"Gastrointestinal",t:[],src:"12",p:"1 g/5 mL suspensión; 1 g tab",d:"1 g c/6 h VO (o tópico y rectal según ficha de síntoma).",m:"crcl",
+ r:[[30,"ajuste","Riesgo de acumulación de aluminio: uso corto y precaución."],[0,"evitar","No usar en diálisis (acumulación de aluminio) (eMC 102747)."]],
+ h:["ok","Sin ajuste establecido."]},
+{n:"Sulfato de magnesio",f:"Suplementos",t:[],src:"12",p:"50 % ampolla",d:"Hipomagnesemia: hasta 160 mmol en 5 días IV o IM, según déficit.",m:"crcl",
+ r:[[30,"ajuste","Reducir la dosis y vigilar magnesio sérico."],[0,"evitar","Contraindicado en insuficiencia renal grave. Si es inevitable: máximo 20 g en 48 h con niveles (eMC 3539)."]],
+ h:["ajuste","No usar en coma hepático si hay riesgo de insuficiencia renal (eMC 3539)."]},
+{n:"Tamsulosina",f:"Otros",t:[],src:"12",p:"0.4 mg cáps",d:"0.4 mg/día VO.",m:"crcl",
+ r:[[10,"ok","Sin ajuste."],[0,"ajuste","CrCl < 10: no estudiada; precaución (eMC 9245)."]],
+ h:["ajuste","Leve a moderada: sin ajuste. Grave: contraindicada (eMC 9245)."]},
+{n:"Terlipresina",f:"Gastrointestinal",t:[],src:"12",p:"1 mg vial",d:"Várices: 2 mg IV c/4 h (1 mg si < 50 kg); máximo 48 h.",m:"crcl",
+ r:[[0,"ok","La ficha no da ajuste renal."]],h:["ok","La ficha no da ajuste hepático."]},
+{n:"Trimetoprim",f:"Antimicrobianos",t:[],src:"12",p:"100 y 200 mg tab",d:"200 mg c/12 h VO.",m:"tfg",
+ r:[[30,"ok","Sin ajuste."],[15,"ajuste","TFG 15–30: dosis normal 3 días y luego la mitad (50 %).",50],[0,"ajuste","TFG < 15: la mitad de la dosis (50 %); en diálisis, solo con supervisión (eMC 4566).",50]],
+ h:["ajuste","Leve a moderada: sin ajuste. Grave: contraindicado (eMC 4566)."]},
+{n:"Valaciclovir",f:"Antimicrobianos",t:[],src:"12",p:"500 mg tab",d:"Zóster: 1 g c/8 h VO por 7 días.",m:"crcl",
+ r:[[50,"ok","Sin ajuste: 1 g c/8 h."],[30,"ajuste","CrCl 30–49: 1 g c/12 h.",67],[10,"ajuste","CrCl 10–29: 1 g c/24 h.",33],[0,"ajuste","CrCl < 10: 500 mg c/24 h (eMC 5467).",17]],
+ h:["ok","Sin ajuste; precaución con 4 g/día o más (eMC 5467)."]},
+{n:"Vancomicina (IV)",f:"Antimicrobianos",t:[],src:"12",p:"500 mg y 1 g vial",d:"Carga 25–30 mg/kg; luego 15–20 mg/kg c/8–12 h según niveles.",m:"crcl",
+ r:[[50,"ok","Sin ajuste; guiar por niveles."],[20,"ajuste","CrCl 20–49: 15–20 mg/kg c/24 h; no reducir la carga.",50],[0,"ajuste","CrCl < 20 o diálisis: dosis siguientes según niveles valle y modalidad (eMC 8759)."]],
+ h:["ok","Sin ajuste (eMC 8759)."]},
+{n:"Vancomicina (oral)",f:"Antimicrobianos",t:[],src:"12",p:"125 y 250 mg cáps",d:"C. difficile: 125 mg c/6 h VO por 10 días.",m:"crcl",
+ r:[[30,"ok","Sin ajuste."],[0,"ok","Sin ajuste; en colitis la absorción aumenta y el riesgo de efectos adversos sube con la insuficiencia renal: vigilar (eMC 8759)."]],
+ h:["ok","Sin ajuste (eMC 8759)."]}
+];
+DRUGS.push(...DRUGS_SINT);
+DIAL["Piperacilina con tazobactam"] = "Hemodiálisis: dosis adicional de 2 g/0.25 g tras cada sesión (eMC 6526).";
+DIAL["Vancomicina (IV)"] = "Poco removida por hemodiálisis intermitente; membranas de alto flujo y terapia continua requieren reposición según niveles (eMC 8759).";
+DIAL["Aprepitant"] = "Sin ajuste en hemodiálisis (eMC 8227).";
 const HEP_UPD = {
  "Paracetamol (acetaminofén)":{p:50,c:38},
  "Ibuprofeno":{p:50},
@@ -1522,6 +1686,38 @@ $("famsel").addEventListener("change", e => agregar(e.target.value));
 $("soloLom").addEventListener("change", () => { construirSelect(); sugerir(); });
 $("p1").addEventListener("input", render); ["qtc","kpot","mgn"].forEach(id => $(id).addEventListener("input", render)); $("stopp").addEventListener("change", render); $("p1").addEventListener("change", render);
 construirSelect(); render();
+/* Fármacos enviados desde el agrupador de síntomas (versión 2.0): se agregan a la lista al abrir */
+(function(){
+  let names = [];
+  try { names = JSON.parse(localStorage.getItem("paliativos_farmacos") || "[]"); localStorage.removeItem("paliativos_farmacos"); } catch(e) {}
+  if(!Array.isArray(names) || !names.length) return;
+  const nb = s => norm(String(s||"")).replace(/\s*\(.*$/,"").replace(/[,]/g," ").replace(/\s+/g," ").trim();
+  const ALIAS = {"ciprofloxacina":"Ciprofloxacino","hidroxicina":"Hidroxizina","hioscina butilbromida":"Butilbromuro de hioscina",
+    "bromhidrato de hioscina":"Escopolamina (parche)","macrogol":"Polietilenglicol","octreotida":"Octreótido","petidina":"Meperidina (petidina)",
+    "adrenalina":"Epinefrina (adrenalina)","heparina no fraccionada":"Heparina sódica","heparina de bajo peso molecular":"Enoxaparina",
+    "insulina rapida":"Insulina regular (cristalina)","supositorio de glicerina":"Glicerina (supositorio)","hierro iv":"Carboximaltosa férrica",
+    "vancomicina iv":"Vancomicina (IV)","vancomicina oral":"Vancomicina (oral)","morfina":"Morfina (oral o SC)","quinina sulfato":"Quinina",
+    "prednisolona":"Prednisolona","clorhexidina":null};
+  const bases = todos().map(d => [nb(d.n), d.n]).sort((a,b) => b[0].length - a[0].length);
+  const added = [];
+  names.forEach(x => {
+    const b = nb(x);
+    let hit = null;
+    for(const k in ALIAS){ if(b===k || b.startsWith(k+" ")){ hit = ALIAS[k]; break; } }
+    if(hit===undefined || hit===null){
+      const m = bases.find(([nbn]) => b===nbn || b.startsWith(nbn+" "));
+      hit = m ? m[1] : null;
+    }
+    if(hit && buscarD(hit) && !lista.includes(hit)){ lista.push(hit); added.push(hit); }
+  });
+  if(!added.length) return;
+  render();
+  const box = document.createElement("div");
+  box.className = "hint"; box.id = "desdeSint";
+  box.style.cssText = "margin:8px 0;padding:10px 12px;border-left:4px solid #b0477a;background:#fff4f8;border-radius:8px";
+  box.innerHTML = `<b>Desde el agrupador de síntomas:</b> se agregaron ${added.length} fármaco${added.length>1?"s":""} (${added.map(esc).join(", ")}). Complete los datos del paciente y revise la pestaña 2 · Medicamentos.`;
+  $("p1").prepend(box);
+})();
 /* Aceptar coma o punto decimal en todos los campos numéricos */
 document.addEventListener("input", e => {
   const t = e.target;
